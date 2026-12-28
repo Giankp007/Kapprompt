@@ -1,0 +1,54 @@
+/* Klang: alles live erzeugt, keine Audiodateien. Standardmässig aus. */
+import { t } from './sprache.js';
+import { damp, clamp, smooth } from './util.js';
+export class Ton {
+  constructor(btn) { this.btn = btn; this.an = false; btn.addEventListener('click', () => this.schalten()); }
+  schalten() {
+    if (!this.ctx) this.bau(); this.an = !this.an; this.ctx.resume(); this.master.gain.setTargetAtTime(this.an ? .8 : 0, this.ctx.currentTime, .35);
+    this.btn.setAttribute('aria-pressed', this.an); this.btn.lastElementChild.textContent = t(this.an ? 'Ton aus' : 'Ton an');
+  }
+  bau() {
+    const c = this.ctx = new AudioContext(), m = this.master = c.createGain(); m.gain.value = 0; const k = c.createDynamicsCompressor(); const aus = c.createGain(); aus.gain.value = .84; m.connect(k).connect(aus).connect(c.destination);
+    // Raumhall aus Rauschen
+    const L = c.sampleRate * 3.2, ir = c.createBuffer(2, L, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+    this.hall = c.createConvolver(); this.hall.buffer = ir; const hg = c.createGain(); hg.gain.value = .5; this.hall.connect(hg).connect(m);
+    // Fläche
+    this.flaeche = c.createGain(); this.flaeche.gain.value = 0; this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 420; this.filter.Q.value = .6; this.flaeche.connect(this.filter); this.filter.connect(m); this.filter.connect(this.hall);
+    this.osc = [0, 1, 2, 3].map((i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i % 2 ? 'triangle' : 'sawtooth'; o.detune.value = (i - 1.5) * 7; g.gain.value = i % 2 ? .11 : .045; o.connect(g).connect(this.flaeche); o.start(); return o; });
+    // Wind / Feuer aus Rauschen
+    const nb = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), nd = nb.getChannelData(0); let b = 0; for (let i = 0; i < nd.length; i++) { b = b * .985 + (Math.random() * 2 - 1) * .12; nd[i] = b; }
+    const quelle = () => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; s.start(0, Math.random() * 3); return s; };
+    this.wind = c.createGain(); this.wind.gain.value = 0; this.wf = c.createBiquadFilter(); this.wf.type = 'bandpass'; this.wf.frequency.value = 420; this.wf.Q.value = .8; quelle().connect(this.wf).connect(this.wind).connect(m);
+    this.feuer = c.createGain(); this.feuer.gain.value = 0; const ff = c.createBiquadFilter(); ff.type = 'lowpass'; ff.frequency.value = 260; quelle().connect(ff).connect(this.feuer).connect(m); // Regen: helles Prasseln plus dumpfes Rauschen
+    const wb = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), wd = wb.getChannelData(0); for (let i = 0; i < wd.length; i++) wd[i] = (Math.random() * 2 - 1) * (.35 + .65 * Math.random() ** 6); const rq = c.createBufferSource(); rq.buffer = wb; rq.loop = true; this.regen = c.createGain(); this.regen.gain.value = 0; const r1 = c.createBiquadFilter(), r2 = c.createBiquadFilter(), rg = c.createGain(); r1.type = 'bandpass'; r1.frequency.value = 5200; r1.Q.value = .5; r2.type = 'lowpass'; r2.frequency.value = 700; rg.gain.value = .8; rq.connect(r1).connect(this.regen); rq.connect(r2).connect(rg).connect(this.regen); this.regen.connect(m); rq.start();
+    this.nb = nb; this.pegel = { fl: 0, wi: 0, fe: 0, re: 0 };
+  }
+  /* kurzer Klang: Frequenz, Dauer, Lautstärke, Art */
+  ping(f = 660, d = .5, v = .1, art = 'sine', hall = true) { if (!this.an) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = art; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.master); if (hall) g.connect(this.hall); o.start(t); o.stop(t + d + .05); }
+  klick(f = 3200, v = .16, q = 7) { if (!this.an) return; const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v * 9, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045); s.connect(b).connect(g); g.connect(this.master); g.connect(this.hall); s.start(t, Math.random() * 3, .07); }
+  donner(v = .8) { if (!this.an) return; const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; s.playbackRate.value = .55; b.type = 'lowpass'; b.frequency.setValueAtTime(900, t); b.frequency.exponentialRampToValueAtTime(90, t + 1.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 5, t + .05); for (let i = 1; i < 6; i++) g.gain.linearRampToValueAtTime(v * (3.6 - i * .55) * (.5 + Math.random() * .7), t + i * .42); g.gain.exponentialRampToValueAtTime(.001, t + 4.4); s.connect(b).connect(g); g.connect(this.master); g.connect(this.hall); s.start(t, Math.random(), 4.5); }
+  /* Motorklang: 24 Arbeitsspiele eines Reihensechsers als Impulsfolge, Tonhöhe folgt der Drehzahl, feste Filter bilden Auspuff und Ansaugung nach */
+  motorAn() {
+    if (!this.ctx || this.mo) return; const c = this.ctx, sr = c.sampleRate, U = 3000, T = 120 / U, Z = 24, n = Math.round(sr * T * Z), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), eig = [1, .93, 1.05, .97, 1.03, .9]; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < Z * 6; k++) { const z = (k + (r() - .5) * .035) / 6 * T * sr, a = eig[k % 6] * (.92 + r() * .16), l = Math.round(sr * .012); for (let i = 0; i < l; i++) { const t = i / sr, e = Math.exp(-t * 520) * (1 - Math.exp(-t * 9000)); d[((z | 0) + i) % n] += a * e * (Math.sin(t * 6.283 * 210) * .5 + Math.sin(t * 6.283 * 95) + .35 * Math.sin(t * 6.283 * 640) + (r() - .5) * .5); } }
+    let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < n; i++) d[i] /= m; const q = c.createBufferSource(); q.buffer = b; q.loop = true;
+    const vor = c.createGain(), ws = c.createWaveShaper(), k = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; k[i] = Math.tanh(x * 2.2 + .18) - Math.tanh(.18); } ws.curve = k; ws.oversample = '2x'; const f = (t, h, Q, g) => { const y = c.createBiquadFilter(); y.type = t; y.frequency.value = h; y.Q.value = Q; if (g != null) y.gain.value = g; return y; }, kette = [f('highpass', 42, .7), f('peaking', 118, 1.3, 9), f('peaking', 310, 1.6, 6), f('peaking', 760, 1.8, 5), f('peaking', 2100, 1.2, 3)], tp = f('lowpass', 900, .7), aus = c.createGain(); aus.gain.value = 0; q.connect(vor).connect(ws); let l = ws; for (const x of kette) { l.connect(x); l = x; } l.connect(tp).connect(aus).connect(this.master); const hg = c.createGain(); hg.gain.value = .12; aus.connect(hg).connect(this.hall);
+    const an = c.createBufferSource(); an.buffer = this.nb; an.loop = true; const ab = f('bandpass', 700, .8), ag = c.createGain(); ag.gain.value = 0; an.connect(ab).connect(ag).connect(this.master); const pf = c.createOscillator(), pg = c.createGain(); pf.type = 'sine'; pg.gain.value = 0; pf.connect(pg).connect(this.master); q.start(); an.start(); pf.start(); this.mo = { q, vor, tp, aus, ag, ab, pf, pg, U, last: 0 };
+  }
+  knall(v = .5) { const c = this.ctx, t = c.currentTime + Math.random() * .03, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; b.type = 'lowpass'; b.frequency.setValueAtTime(2600, t); b.frequency.exponentialRampToValueAtTime(160, t + .11); g.gain.setValueAtTime(v * 5, t); g.gain.exponentialRampToValueAtTime(.001, t + .14); s.connect(b).connect(g); g.connect(this.master); g.connect(this.hall); s.start(t, Math.random() * 3, .16); }
+  zisch(v = .3) { const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; s.playbackRate.value = 3; b.type = 'bandpass'; b.Q.value = 1.4; b.frequency.setValueAtTime(5200, t); b.frequency.exponentialRampToValueAtTime(1400, t + .4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 6, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .45); s.connect(b).connect(g).connect(this.master); s.start(t, Math.random(), .5); }
+  motor(da, uml, gas, lade, sperr, dt) {
+    if (!this.an) return; if (da && !this.mo) this.motorAn(); const M = this.mo; if (!M) return; const t = this.ctx.currentTime, n = uml / 7200; this.motorDa = da;
+    M.q.playbackRate.setTargetAtTime(uml / M.U, t, .02); M.vor.gain.setTargetAtTime(.55 + gas * 1.5, t, .05); M.tp.frequency.setTargetAtTime(520 + gas * 3600 * n + n * 1500, t, .06); M.aus.gain.setTargetAtTime(da * (sperr ? .05 : .16 + gas * .26 + n * .10), t, sperr ? .006 : .05);
+    M.ab.frequency.setTargetAtTime(420 + n * 1500, t, .08); M.ag.gain.setTargetAtTime(da * gas * n * .9, t, .08); M.pf.frequency.setTargetAtTime(2400 + lade * 5200, t, .1); M.pg.gain.setTargetAtTime(da * lade * lade * .012, t, .12);
+    if (da && M.last > .5 && gas < .5) { if (lade > .45) this.zisch(.22 * lade); this.schub = uml > 3200 ? 1.5 : 0; } M.last = gas; if (this.schub > 0 && da) { this.schub -= dt; if (uml > 2000 && Math.random() < dt * 13) this.knall(.18 + Math.random() * .4); }
+  }
+  schritt(items, dt) {
+    if (!this.an) return; const i = items.find((q) => q.top <= innerHeight * .5 && q.top + q.h > innerHeight * .5), id = i?.el.id, p = i?.raw || 0, t = this.ctx.currentTime;
+    const A = { start: [55, 1.5, 2, 3], koennen: [65.4, 1.5, 2.25, 3], uhr: [49, 1.5, 2, 2.667], motor: [36.7, 2, 3, 4], loch: [32.7, 1.5, 2, 2.12], lernen: [65.4, 1.5, 2.25, 2.997], raum: [58.3, 1.498, 2.245, 2.997], worte: [73.4, 1.335, 2, 2.67], figur: [65.4, 1.26, 2, 3], netz: [55, 1.5, 2.25, 3.37], kino: [41.2, 1.5, 2.38, 3], ende: [55, 1.5, 2.5, 4] }[id] || [55, 1.5, 2, 3];
+    this.osc.forEach((o, k) => o.frequency.setTargetAtTime(A[0] * (k ? A[k] : 1), t, 1.2)); this.filter.frequency.setTargetAtTime(280 + p * 900 + (id === 'kino' ? 500 * Math.sin(p * 3.14) : 0), t, .6);
+    const g = this.pegel; g.fl = damp(g.fl, id ? (id === 'uhr' ? .30 : id === 'motor' ? .10 : .55) : .15, 1.5, dt); g.wi = damp(g.wi, id === 'kino' ? .5 + .4 * Math.sin(p * 9) ** 2 : id === 'raum' ? .06 : 0, 1.2, dt); g.fe = damp(g.fe, this.feuerAn && id === 'raum' ? 1.1 : 0, 2, dt); g.re = damp(g.re, id === 'raum' ? (this.regenAn || 0) * .085 : 0, 1.6, dt); this.regen.gain.setTargetAtTime(g.re, t, .1);
+    this.flaeche.gain.setTargetAtTime(g.fl, t, .1); this.wind.gain.setTargetAtTime(g.wi * (1 + .5 * Math.sin(t * .7) * Math.sin(t * .31)), t, .2); this.wf.frequency.setTargetAtTime(360 + 260 * Math.sin(t * .43) * Math.sin(t * .17), t, .3); this.feuer.gain.setTargetAtTime(g.fe, t, .1);
+    if (g.fe > .4 && Math.random() < dt * 7) this.klick(900 + Math.random() * 2600, .05 + Math.random() * .12, 3);
+  }
+}

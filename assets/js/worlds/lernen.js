@@ -1,0 +1,106 @@
+/* Laufen lernen: Vierbeiner mit acht Motoren und kleinem neuronalem Netz. Training live im Worker, Rennen mit derselben Physik auf der Seite. */
+import * as THREE from 'three';
+import { Welt } from '../core/welt.js';
+import { studio } from '../core/buehne.js';
+import { Tier, Evolution, BODEN, STEP } from '../core/laeufer.js';
+import { ladeTier, fell, haltung } from '../core/tierhaut.js';
+import { zahl } from '../core/sprache.js';
+import { smooth, lerp, clamp, mobile, damp, reduce, rng, luft } from '../core/util.js';
+
+const PLAN = [1, 8, 26, 54, 90, 130, 180, 240], SPUR = .86;
+/* Bildausschnitt je Tierart: Abstand, Blickhöhe, Greifhöhe, Versatz */
+const SICHT = { reh: [1, 1, .45, 0], dackel: [.70, .56, .22, .75], giraffe: [1.42, 1.95, .8, 0] };
+const ziffern = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '760 190px "Mona Sans"'; g.letterSpacing = '-8px'; for (let i = 0; i < 16; i++) g.fillText(String(i * 5), (i % 8) * 256 + 128, (i >> 3) * 256 + 136); const t = new THREE.CanvasTexture(c); t.anisotropy = 16; return t; };
+
+export class Lernen extends Welt {
+  async init() {
+    await document.fonts.load('760 90px "Mona Sans"').catch(() => {}); this.shift = .17; this.shiftY = .13; this.look = { exposure: 1.05, bloom: .22, radius: .6, threshold: 1.1, vig: .5, ca: .002, sat: 1.05 }; this.camera.fov = 32; this.camera.near = .2; this.camera.far = 260;
+    const S = this.scene, n = this.n = mobile ? 8 : 12; S.environment = studio(this.stage.renderer, [[-6, 8, 4, 9, 4, 0xfff0e2, 3.2], [8, 4, 3, 3, 8, 0xcfe2f2, 2.2], [0, 4, -9, 14, 4, 0xffc9a0, 2.4]], 0x141a20); S.environmentIntensity = .75;
+    /* Himmel: Abend über der Bahn, Eislicht, Mond ohne Luft */
+    this.uF = { unten: { value: new THREE.Color() }, oben: { value: new THREE.Color() }, stern: { value: 0 }, art: { value: new THREE.Vector3(1, 0, 0) }, x0: { value: 0 }, sicht: { value: 0 }, rekord: { value: -9 }, zif: { value: ziffern() }, t: { value: 0 }, breite: { value: n * SPUR / 2 } };
+    const him = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: this.uF, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 d; uniform vec3 unten,oben,art; uniform float stern; float h(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } void main(){ vec3 q=normalize(d); float y=max(q.y,0.); vec3 c=mix(unten,oben,1.-exp(-y*3.4)); c+=unten*exp(-y*11.)*.55+vec3(.21,.062,.018)*art.x*exp(-y*24.)*(.35+.65*smoothstep(-.2,1.,dot(normalize(q.xz+1e-5),vec2(-.35,-.94)))); vec3 s=q*150.,i=floor(s); float r=h(i); vec3 z=i+.5; c+=stern*step(.985,r)*exp(-dot(s-z,s-z)*9.)*(r-.985)*160.; gl_FragColor=vec4(c,1.); }' })); him.renderOrder = -90; him.frustumCulled = false; this.him = him; S.add(him);
+    const sun = this.sun = new THREE.DirectionalLight(0xffe2c4, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 3; S.add(sun, sun.target); this.hemi = new THREE.HemisphereLight(0xbcd4e6, 0x5a3a2a, .55); S.add(this.hemi);
+    /* Boden: drei Beläge in einem Shader, Bahnen, Meterlinien, Zahlen, Rekordlinie */
+    const bm = this.bm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, transparent: true, envMap: S.environment }); bm.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.uF); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <project_vertex>', '#include <project_vertex>\nvB=(modelMatrix*vec4(transformed,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vB; uniform vec3 art,unten; uniform float x0,sicht,rekord,t,breite; uniform sampler2D zif;
+float bh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float bn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ return bn(p)*.5+bn(p*2.03+7.)*.25+bn(p*4.1+3.)*.125+bn(p*8.3+1.)*.0625; }
+float strich(float d,float b,float w){ w*=.8; return 1.-smoothstep(b-w,b+w,abs(d)); }
+float krater(vec2 p){ float h=0.; for(int k=0;k<4;k++){ float s=.16*pow(1.9,float(k)); vec2 q=p*s+float(k)*17.,i=floor(q); for(int a=0;a<9;a++){ vec2 o=i+vec2(a%3-1,a/3-1); float r=bh(o+3.); if(r<.55) continue; vec2 z=o+.5+(vec2(bh(o+5.),bh(o+9.))-.5)*.7; float d=length(q-z)/(.14+.24*bh(o+1.)); h+=(smoothstep(1.25,1.,d)*smoothstep(.55,1.,d)*.55-smoothstep(1.,.2,d)*.75)/s*.16; } } return h; }
+float lh=0.;`).replace('#include <color_fragment>', `#include <color_fragment>
+{ vec2 q=vB.xz; float korn=bn(q*90.), weich=fbm(q*.8), fern=smoothstep(60.,10.,length(vViewPosition)); vec3 a=mix(vec3(.300,.062,.028),vec3(.40,.095,.042),korn*.7*fern+weich*.45)*(.82+.3*fbm(q*vec2(.25,3.)));
+  float innen=smoothstep(.02,-.02,abs(q.y)-breite-.30); a=mix(vec3(.020,.032,.026)*(.6+weich*1.1+korn*.5*fern),a,innen);
+  float riss=pow(1.-abs(fbm(q*1.1+fbm(q*.6)*2.)*2.13-1.),26.); vec3 e=mix(vec3(.018,.070,.105),vec3(.060,.16,.21),weich)+vec3(.35,.55,.62)*riss*.5+vec3(.30,.42,.48)*pow(bn(q*vec2(1.4,70.)),7.)*.5*fern;
+  float g=fbm(q*2.3); vec3 m=vec3(.135,.130,.124)*(.55+g*.95)*(.86+.28*korn*fern); diffuseColor.rgb=a*art.x+e*art.y+m*art.z; lh=(krater(q)*1.5+fbm(q*5.)*.06*fern)*art.z+korn*.0022*fern*art.x;
+  float x=q.x-x0, dl=mod(q.y+breite+${(SPUR / 2).toFixed(3)},${SPUR.toFixed(3)})-${(SPUR / 2).toFixed(3)}, w=0.; float da=step(-.05,x)*smoothstep(sicht*46.,sicht*46.-5.,x)*step(.001,sicht);
+  w=max(w,strich(dl,.022,fwidth(q.y))*step(abs(q.y),breite+.05)*(art.x*.95+.35*(1.-art.x))); w=max(w,strich(x,.05,fwidth(q.x))*step(abs(q.y),breite)*sicht); float m5=x-floor(x/5.+.5)*5.; w=max(w,strich(m5,.028,fwidth(q.x))*step(abs(q.y),breite)*da*.8*step(.5,x)); float m1=x-floor(x+.5); w=max(w,strich(m1,.016,fwidth(q.x))*step(breite,q.y)*step(q.y,breite+.22)*da);
+  float nz=floor(x/5.+.5); vec2 z=vec2(m5/1.5+.5,(breite+1.15-q.y)/1.5+.5); if(nz>=0.&&nz<16.&&z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.){ vec2 u=(vec2(mod(nz,8.),1.-floor(nz/8.))+z)/vec2(8.,2.); w=max(w,textureLod(zif,u,clamp(log2(max(length(dFdx(q)),length(dFdy(q)))*170.),0.,5.)).a*da); }
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.82,.82),w*.92); float rk=strich(x-rekord,.045,fwidth(q.x))*step(abs(q.y),breite)*step(.5,rekord)*sicht; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.30,.09),rk); diffuseColor.a=mix(1.,.80,art.y); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.88,.30,art.y);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 px=dFdx(vB),pz=dFdy(vB); float hx=dFdx(lh),hy=dFdy(lh); vec3 r1=cross(pz,vec3(0.,1.,0.)),r2=cross(vec3(0.,1.,0.),px); float det=dot(px,r1); vec3 nw=normalize(abs(det)*vec3(0.,1.,0.)-sign(det)*(hx*r1+hy*r2)); normal=normalize((viewMatrix*vec4(nw,0.)).xyz); }`).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n{ float d=length(vB.xz-cameraPosition.xz); gl_FragColor.rgb=mix(gl_FragColor.rgb,unten*1.55+vec3(.21,.062,.018)*art.x*(.35+.65*smoothstep(-.2,1.,dot(normalize(vB.xz-cameraPosition.xz),vec2(-.35,-.94)))),(1.-exp(-d*d*mix(.0017,.00012,art.z)))); }'); };
+    const bod = this.bod = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), bm); bod.receiveShadow = true; bod.renderOrder = 2; S.add(bod); await luft();
+    /* Tiere: eine Haut für alle, Haltung kommt aus der Physik */
+    this.art = 'reh'; this.bau = { reh: await ladeTier('reh') }; const F = this.fell = fell(n); this.texturen = [...(this.texturen || []), ...F.texturen]; this.spg = new THREE.Group(); this.spg.scale.y = -1; this.netz = [0, 1].map((k) => { const m = new THREE.Mesh(this.bau.reh.geo, F.mat); m.frustumCulled = false; if (!k) { m.castShadow = m.receiveShadow = true; m.customDepthMaterial = F.tiefe; S.add(m); } else this.spg.add(m); return m; }); S.add(this.spg); this.bau.reh.geo.instanceCount = n; F.art(this.bau.reh); this.sD = 1; this.sY = 1; await luft();
+    /* Staub und Splitter unter den Füssen */
+    const N = this.sn = mobile ? 200 : 600; this.sp = new Float32Array(N * 3).fill(-9); this.sv = new Float32Array(N * 3); this.sl = new Float32Array(N); this.si = 0; const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(this.sp, 3).setUsage(THREE.DynamicDrawUsage)); sg.setAttribute('l', new THREE.BufferAttribute(this.sl, 1).setUsage(THREE.DynamicDrawUsage)); this.staub = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color() }, h: { value: 800 } }, vertexShader: 'attribute float l; varying float a; uniform float h; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); a=l; gl_Position=projectionMatrix*m; gl_PointSize=clamp(h*.030/-m.z,1.,14.); }', fragmentShader: 'varying float a; uniform vec3 c; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(c,smoothstep(.5,.25,d)*min(a*2.,1.)); }' })); this.staub.frustumCulled = false; this.staub.renderOrder = 5; S.add(this.staub);
+    this.tiere = Array.from({ length: n }, (_, i) => ({ T: new Tier(), g: null, z: (i - (n - 1) / 2) * SPUR, x: new Float64Array(11), y: new Float64Array(11), grau: 0, auf: 0, kon: new Float64Array(4) })); this.zu = rng(5);
+    this.boden = 'bahn'; this.nr = 1; this.runde = 0; this.x0 = 0; this.cx = 1.5; this.cv = 0; this.phase = 'warte'; this.zeit = 0; this.rest = 0; this.rekord = 0; this.weit = 0; this.netze = null; this.versuche = 0; this.arbeiter(); this.farben(1); this.ui(); this.V = new THREE.Vector3(); this.ray = new THREE.Raycaster(); this.E = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.45);
+    const w0 = new Evolution(3); this.netze = this.tiere.map(() => { const z = new Float64Array(w0.m.length); for (let i = 0; i < z.length; i++) z[i] = w0.n(); return w0.probe(z, 1.5); }); this.neueRunde(); if (reduce) { this.standbild = true; }
+  }
+  arbeiter() {
+    const emp = ({ data: d }) => { if (d.nr !== this.nr) return; this.gen = d.gen; if (d.gen || this.runde > 1) this.netze = d.netze; this.versuche = d.versuche; this.weit = Math.max(this.weit, d.weit); };
+    try { this.wk = new Worker(new URL('../core/lern-worker.js', import.meta.url), { type: 'module' }); this.wk.onmessage = emp; this.wk.onerror = () => { this.wk = null; }; this.wk.postMessage({ neu: true, saat: 1 + (Math.random() * 1e6 | 0), boden: this.boden, art: this.art, nr: this.nr }); } catch { this.wk = null; }
+  }
+  ui() {
+    const q = (s) => this.el.querySelector(s); this.aV = this.el.querySelectorAll('[data-versuche]'); this.aW = this.el.querySelectorAll('[data-weit]'); this.aR = q('[data-runde]');
+    const setz = this.setz = (b, neu) => { this.frei = 30; this.boden = b; this.nr++; this.weit = this.rekord = 0; this.runde = neu ? 0 : 2; this.el.querySelectorAll('[data-boden]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.boden === b)); this.wk?.postMessage(neu ? { neu: true, saat: 1 + (Math.random() * 1e6 | 0), boden: b, art: this.art, nr: this.nr } : { boden: b, nr: this.nr }); if (neu) { this.versuche = 0; const w0 = new Evolution(1 + (Math.random() * 1e6 | 0)); this.netze = this.tiere.map(() => { const z = new Float64Array(w0.m.length); for (let i = 0; i < z.length; i++) z[i] = w0.n(); return w0.probe(z, 1.5); }); } this.phase = 'ende'; this.zeit = 0; this.basis = neu ? 0 : this.gen || 0; };
+    this.el.querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => this.wechsle(b.dataset.tier)));
+    this.el.querySelectorAll('[data-boden]').forEach((b) => b.addEventListener('click', () => setz(b.dataset.boden, false))); q('[data-vergessen]')?.addEventListener('click', () => setz(this.boden, true)); q('[data-schubs]')?.addEventListener('click', () => this.tiere.forEach((a) => this.schubs(a, this.zu() < .5 ? -1 : 1)));
+    this.el.addEventListener('click', (e) => { if (e.target.closest('button,a,input,fieldset')) return; this.ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, this.camera); const p = this.ray.ray.intersectPlane(this.E, this.V); if (!p) return; let b = null, m = 1.1; for (const a of this.tiere) { const d = Math.hypot(a.T.weg + this.x0 - p.x, (a.z - p.z) * 1.1); if (d < m) { m = d; b = a; } } if (b) this.schubs(b, b.T.weg + this.x0 > p.x ? 1 : -1); });
+  }
+  /* andere Tierart: neuer Körper, neues Hirn, alles beginnt von vorn */
+  async wechsle(art) {
+    if (art === this.wahl || (art === this.art && !this.wahl)) return; this.wahl = art; const zeig = (x) => this.el.querySelectorAll('[data-tier]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tier === x)); zeig(art);
+    try { this.bau[art] ??= await ladeTier(art); } catch { this.wahl = null; zeig(this.art); return; } if (this.wahl !== art) return; this.wahl = null; this.art = art; this.neuArt = true; this.ev = null; this.setz(this.boden, true);
+  }
+  koerper() { const k = this.bau[this.art]; k.geo.instanceCount = this.n; this.netz.forEach((m) => (m.geometry = k.geo)); this.fell.art(k); this.tiere.forEach((a) => { a.T = new Tier(this.art); a.m = null; a.g0 = null; }); this.neuArt = false; }
+  /* ruhige Darstellung: nach einem Klick laufen sie eine Weile, sonst steht das Bild */
+  get lebt() { return this.frei > 0; }
+  schubs(a, r) { this.frei = 14; if (a.T.tot) return; const k = this.boden === 'mond' ? .75 : 1; a.T.stoss(r * 2.1 * k, 1.5 * k); this.stage.ton?.ping(170 + this.zu() * 60, .25, .12); }
+  neueRunde() {
+    if (this.neuArt) this.koerper(); this.runde++; this.phase = 'bereit'; this.zeit = 0; this.x0 = this.cx - 1.2; const N = this.netze; this.tiere.forEach((a, i) => { a.g = N[(i + this.n - (this.n >> 1) - 2) % this.n % N.length]; a.erst = a.g === N[0] && this.runde > 1; a.T.start((this.zu() - .5) * .06); a.x.set(a.T.x); a.y.set(a.T.y); a.grau = 0; a.auf = -i * .035; a.m = null; a.lebt = true; }); this.gelaufen = 0;
+    const ziel = PLAN[Math.min(this.runde, PLAN.length - 1)]; if (!this.wk && this.runde > 1) { this.ev ??= new Evolution(7, 48, this.art); for (let k = 0; k < 3; k++) { const L = this.ev.generation(BODEN[this.boden], 3); this.netze = L.map((l) => l.g); this.versuche += this.ev.pop; } } // ohne Worker: kurz zwischen den Runden üben
+    this.wk?.postMessage({ bis: (this.basis || 0) + ziel, an: true });
+  }
+  farben(k) {
+    const B = this.boden, F = { bahn: [0x1a2e3d, 0x04080d, .10, 1, 0, 0, 3.7, 0xffe0c0, .7, .8, 0x8a4a2c], eis: [0x1d4354, 0x050d16, .25, 0, 1, 0, 2.6, 0xd8ecff, .7, .8, 0xcfe8f2], mond: [0x050506, 0x010102, 1, 0, 0, 1, 3.5, 0xffffff, .05, .26, 0x8b8782] }[B], u = this.uF, C = this.fc ??= new THREE.Color(); u.unten.value.lerp(C.set(F[0]), k); u.oben.value.lerp(C.set(F[1]), k); u.stern.value = lerp(u.stern.value, F[2], k); u.art.value.set(lerp(u.art.value.x, F[3], k), lerp(u.art.value.y, F[4], k), lerp(u.art.value.z, F[5], k)); this.sun.intensity = lerp(this.sun.intensity, F[6], k); this.sun.color.lerp(C.set(F[7]), k); this.hemi.intensity = lerp(this.hemi.intensity, F[8], k); this.scene.environmentIntensity = lerp(this.scene.environmentIntensity, F[9], k); this.staub.material.uniforms.c.value.lerp(C.set(F[10]).multiplyScalar(.6), k); this.spg.visible = u.art.value.y > .02; this.bm.envMapIntensity = lerp(.8, .12, u.art.value.y);
+  }
+  onresize(w, h) { this.staub.material.uniforms.h.value = h * this.stage.scale / (2 * Math.tan(this.camera.fov * Math.PI / 360)); }
+  schritt() {
+    const B = BODEN[this.boden]; for (const a of this.tiere) { a.x.set(a.T.x); a.y.set(a.T.y); if (a.T.tot) { if (a.lebt) { a.lebt = false; } a.g0 ??= new Float64Array(a.g.length); a.T.schritt(a.g0, B); } else a.T.schritt(a.g, B); const T = a.T; for (let l = 0; l < 4; l++) { const f = 4 + l * 2; if (T.kon[l] && !a.kon[l]) { const v = -(T.y[f] - a.y[f]) / STEP + Math.abs(T.vx[0]); if (v > 1.2) this.spritz(T.x[f] + this.x0, a.z + (l & 1 ? .1 : -.1), Math.min(4, 1 + v | 0), T.vx[0]); } a.kon[l] = T.kon[l]; } }
+  }
+  spritz(x, z, n, v) { const r = this.zu; for (let k = 0; k < n; k++) { const i = this.si++ % this.sn; this.sp.set([x, .02, z + (r() - .5) * .08], i * 3); this.sv.set([(r() - .6) * .9 - v * .10, .5 + r() * 1.1, (r() - .5) * .8], i * 3); this.sl[i] = 1; } }
+  update({ p, dt, t, pointer, vis }) {
+    if (reduce && this.frei > 0) this.frei -= dt; const still = reduce && !(this.frei > 0), u = this.uF, d = still ? 0 : dt; this.zeit += d; if (this.standbild) { this.standbild = false; this.phase = 'lauf'; for (let i = 0; i < 40; i++) this.schritt(); } this.farben(still ? 1 : 1 - Math.exp(-d * 2.6));
+    /* Runde: aufstellen, rennen, abräumen */
+    if (this.phase === 'bereit' && this.zeit > (this.runde < 3 ? 1.0 : .8)) { this.phase = 'lauf'; this.zeit = 0; }
+    if (this.phase === 'lauf' && !still) { this.rest += Math.min(d, .05); let n = 0; while (this.rest >= STEP && n++ < 4) { this.rest -= STEP; this.schritt(); } const leb = this.tiere.filter((a) => !a.T.tot).length; if (!leb) this.aus = (this.aus || 0) + d; else this.aus = 0; if (this.aus > 1.1 || this.zeit > (this.runde < 2 ? 5 : this.runde < 5 ? 6.5 : 10)) { this.phase = 'ende'; this.zeit = 0; this.aus = 0; } }
+    if (this.phase === 'ende' && this.zeit > .45) this.neueRunde();
+    for (const a of this.tiere) { if (a.T.t > .5) this.rekord = Math.max(this.rekord, a.T.weg); } u.x0.value = this.x0; u.sicht.value = damp(u.sicht.value, this.phase === 'ende' ? 0 : 1, this.phase === 'ende' ? 9 : 2.4, still ? 9 : d); u.rekord.value = this.rekord; u.t.value = t;
+    /* Tiere zeichnen, zwischen zwei Rechenschritten gemittelt */
+    const al = this.phase === 'lauf' ? clamp(this.rest / STEP) : 1, F = this.fell, KB = this.bau[this.neuArt ? this.fellArt : this.art], vorn = []; this.fellArt = KB.art;
+    this.tiere.forEach((a, i) => {
+      const T = a.T, X = (k) => lerp(a.x[k], T.x[k], al) + this.x0, Y = (k) => lerp(a.y[k], T.y[k], al); if (this.phase === 'ende') a.auf = damp(a.auf, 0, 12, d); else a.auf = Math.min(1, a.auf + d * 2.6 + (still ? 1 : 0)); const f = clamp(a.auf), s = f * f * (3 - 2 * f) * (1 + Math.sin(f * Math.PI) * .12) + 1e-3; a.grau = damp(a.grau, T.tot && this.phase === 'lauf' ? 1 : 0, 3, d);
+      const mx = haltung(F.daten, i, KB, a, X, Y, s, d, still); vorn.push(T.tot ? mx - 3 : mx);
+    }); F.stell.needsUpdate = true;
+    const G = BODEN[this.boden].g; for (let i = 0; i < this.sn; i++) if (this.sl[i] > 0) { this.sl[i] = Math.max(0, this.sl[i] - d * (G < 3 ? .55 : 1.5)); const k = i * 3; this.sv[k + 1] -= G * d; for (let j = 0; j < 3; j++) this.sp[k + j] += this.sv[k + j] * d; if (this.sp[k + 1] < .01) { this.sp[k + 1] = .01; this.sv[k] *= .5; this.sv[k + 1] *= -.2; this.sv[k + 2] *= .5; } } this.staub.geometry.attributes.position.needsUpdate = this.staub.geometry.attributes.l.needsUpdate = true;
+    /* Kamera begleitet die Spitzengruppe */
+    vorn.sort((a, b) => b - a); const zx = Math.max(this.x0 + 1.2, vorn[0] * .4 + vorn[2] * .35 + vorn[4] * .25 + .5); this.cx = still ? zx : Math.max(this.cx, damp(this.cx, zx, 2.6, d) + 0); if (!still && this.cx > zx + .4) this.cx = damp(this.cx, zx, 1.2, d);
+    { const Z = SICHT[this.art]; this.sD = damp(this.sD, Z[0], 2.4, still ? 9 : d); this.sY = damp(this.sY, Z[1], 2.4, still ? 9 : d); this.sX = damp(this.sX || 0, this.breit ? Z[3] : 0, 2.4, still ? 9 : d); this.E.constant = -Z[2]; } const K = [[0, .62, .16, 9.2, .55], [.25, .50, .20, 9.8, .55], [.42, .95, .15, 10.4, .55], [.60, .42, .30, 12.2, .4], [1, .30, .36, 12.8, .3]]; let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], k = smooth(a[0], b[0], p), az = lerp(a[1], b[1], k) + pointer.x * .30, el = Math.max(.05, lerp(a[2], b[2], k) - pointer.y * .10), D = lerp(a[3], b[3], k) * (this.breit ? 1 : 1.45) * this.sD, ty = lerp(a[4], b[4], k) * this.sY, C = this.camera;
+    const bx = this.cx - this.sX; C.position.set(bx + Math.sin(az) * Math.cos(el) * D, ty + Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D + 1.4); C.lookAt(bx, ty, .3); this.him.position.copy(C.position); this.bod.position.set(Math.round(this.cx / 10) * 10, 0, 0); this.sun.target.position.set(this.cx, 0, 0); this.sun.position.set(this.cx - 7, this.boden === 'mond' ? 6 : 9, 9);
+    /* Zähler */
+    const v = zahl(this.versuche); if (v !== this.lv) { this.lv = v; this.aV.forEach((e) => (e.textContent = v)); } const w = zahl(Math.max(0, this.rekord), 1); if (w !== this.lw) { this.lw = w; this.aW.forEach((e) => (e.textContent = w)); } if (this.aR && this.lr !== this.runde) { this.lr = this.runde; this.aR.textContent = this.runde; }
+    const an = vis > .02 && !document.hidden; if (an !== this.wan) { this.wan = an; this.wk?.postMessage({ an }); } if (an) { clearTimeout(this.ruh); this.ruh = setTimeout(() => { this.wan = false; this.wk?.postMessage({ an: false }); }, 1500); }
+  }
+}

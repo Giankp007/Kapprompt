@@ -1,111 +1,44 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Datenschutz — Kapprompt</title>
-<meta name="description" content="Datenschutzerklärung zu kapprompt.ch nach schweizerischem Datenschutzgesetz (revDSG).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datenschutz: Kapprompt</title>
+<meta name="description" content="Datenschutzerklärung zu kapprompt.ch nach schweizerischem Datenschutzgesetz.">
 <meta name="robots" content="index,follow">
-<link rel="icon" type="image/png" href="assets/img/logo.png">
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-400.woff2" crossorigin>
-<style>
-  @font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('assets/fonts/inter-400.woff2') format('woff2');}
-  @font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url('assets/fonts/inter-600.woff2') format('woff2');}
-  @font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('assets/fonts/inter-700.woff2') format('woff2');}
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  :root{--ink:#f5f5f0;--mut:#b6ad9d;--warm:#faae33;--line:rgba(245,245,240,.12);}
-  body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0b0a08;color:var(--ink);
-    line-height:1.65;-webkit-font-smoothing:antialiased;}
-  a{color:var(--warm);text-decoration:none;}
-  a:hover{text-decoration:underline;}
-  .bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
-    padding:16px clamp(20px,5vw,64px);background:rgba(11,10,8,.78);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);}
-  .bar .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;color:var(--ink);}
-  .bar .brand img{height:22px;}
-  .bar .brand .p{font-weight:400;color:var(--warm);}
-  .bar .home{font-size:14px;color:var(--mut);}
-  main{max-width:760px;margin-inline:auto;padding:clamp(48px,9vh,110px) clamp(20px,5vw,40px) 80px;}
-  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
-  h1{font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.04em;margin:14px 0 8px;font-weight:700;}
-  h2{font-size:1.25rem;letter-spacing:-.02em;margin:38px 0 10px;font-weight:600;}
-  h3{font-size:1rem;margin:22px 0 6px;font-weight:600;color:var(--ink);}
-  p{color:var(--mut);margin:10px 0;}
-  ul{color:var(--mut);margin:10px 0 10px 22px;}
-  li{margin:6px 0;}
-  .card{margin-top:26px;padding:24px 26px;border:1px solid var(--line);border-radius:10px;
-    background:linear-gradient(180deg,#16130f,#100d0b);}
-  .card p{color:var(--ink);}
-  .muted{font-size:14px;color:var(--mut);}
-  footer{border-top:1px solid var(--line);padding:28px clamp(20px,5vw,40px);text-align:center;color:var(--mut);font-size:13px;}
-  footer a{color:var(--mut);}
-</style>
+<meta name="theme-color" content="#06080b">
+<script>/* Sprache: aus der Adresse, sonst vom Browser. Ohne Cookie, ohne Speicher. */(function(d,m,l){l=m&&m[1];if(!l&&!/bot|crawl|spider|preview/i.test(navigator.userAgent)){(navigator.languages||[navigator.language]).some(function(x){x=x.slice(0,2);return /^(de|en|fr|el)$/.test(x)&&(l=x)});l=l||'en'}if(l&&l!=='de'){d.lang=l;d.classList.add('wechselt');setTimeout(function(){d.classList.remove('wechselt')},5000)}})(document.documentElement,/[?&]lang=(de|en|fr|el)(?:&|$)/.exec(location.search))</script>
+<link rel="icon" type="image/png" href="/assets/img/icon.png">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/mona-sans.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/seite.css">
 </head>
-<body>
-<header class="bar">
-  <a class="brand" href="index.html"><img src="assets/img/logo.png" alt=""><span>Kap<span class="p">prompt</span></span></a>
-  <a class="home" href="index.html">← Zur Startseite</a>
-</header>
-
+<body class="blatt" data-texte="blatt">
+<header class="kopf"><a class="marke" href="/"><img src="/assets/img/icon.png" alt="" width="30" height="30"><span>Kapprompt</span></a><a class="zurueck" href="/">Zur Startseite</a></header>
 <main>
-  <span class="eyebrow">Rechtliches</span>
-  <h1>Datenschutzerklärung</h1>
-  <p>Diese Erklärung beschreibt, wie auf dieser Website mit Personendaten umgegangen wird —
-  nach dem schweizerischen Datenschutzgesetz (revDSG).</p>
-
-  <div class="card">
-    <p><strong>Verantwortliche Stelle</strong></p>
-    <p>Gian Kappeler · Kapprompt</p>
-    <p>E-Mail: <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></p>
-  </div>
-
-  <h2>Grundsatz</h2>
-  <p>Diese Website ist als reine Informations- und Schaufensterseite aufgebaut. Sie
-  <strong>setzt keine Cookies</strong>, nutzt <strong>keine Tracking-, Analyse- oder
-  Werbedienste</strong> und führt <strong>keine Benutzerkonten</strong>. Schriften, Bilder und
-  Skripte sind, soweit möglich, lokal eingebunden.</p>
-
-  <h2>Server-Logfiles (Hosting)</h2>
-  <p>Die Website wird bei <strong>Vercel Inc.</strong> (USA) gehostet. Beim Aufruf der Seite
-  verarbeitet der Hosting-Anbieter technisch notwendige Verbindungsdaten (z. B. IP-Adresse,
-  Datum und Uhrzeit des Zugriffs, abgerufene Datei, Browsertyp). Diese Daten dienen ausschliesslich
-  dem sicheren und stabilen Betrieb der Website und werden nicht zur Identifikation einzelner
-  Personen verwendet. Rechtsgrundlage ist das berechtigte Interesse am Betrieb der Website.</p>
-
-  <h2>Externe Inhalte (3D-Darstellung)</h2>
-  <p>Für die interaktiven 3D-Szenen werden beim Seitenaufruf folgende externe Ressourcen geladen.
-  Dabei wird deine IP-Adresse technisch bedingt an die jeweiligen Server übermittelt:</p>
-  <ul>
-    <li><strong>jsDelivr</strong> (Open-Source-CDN) — lädt die 3D-Bibliothek Three.js.</li>
-    <li><strong>Spline</strong> (spline.design) — lädt die interaktive 3D-Figur.</li>
-  </ul>
-  <p>Über diese Anbieter werden keine Daten von uns gespeichert; es gelten deren jeweilige
-  Datenschutzbestimmungen. Wer keine externen Verbindungen wünscht, kann diese über einen
-  Skript-/Inhaltsblocker im Browser unterbinden — die übrige Seite bleibt nutzbar.</p>
-
-  <h2>Kontaktaufnahme</h2>
-  <p>Wenn du uns per E-Mail kontaktierst, werden deine Angaben (E-Mail-Adresse, Inhalt der
-  Nachricht) ausschliesslich zur Bearbeitung deiner Anfrage verwendet und nicht an Dritte
-  weitergegeben.</p>
-
-  <h2>Keine Weitergabe</h2>
-  <p>Es werden keine Personendaten verkauft oder zu Werbezwecken an Dritte weitergegeben.</p>
-
-  <h2>Deine Rechte</h2>
-  <p>Im Rahmen des anwendbaren Datenschutzrechts hast du das Recht auf Auskunft, Berichtigung und
-  Löschung deiner bei uns bearbeiteten Personendaten sowie das Recht, eine Bearbeitung einzuschränken
-  oder ihr zu widersprechen. Wende dich dazu an die oben genannte E-Mail-Adresse.</p>
-
-  <h2>Änderungen</h2>
-  <p>Diese Datenschutzerklärung kann angepasst werden, um sie an geänderte rechtliche oder
-  technische Gegebenheiten anzupassen. Es gilt jeweils die hier veröffentlichte Fassung.</p>
-
-  <p class="muted" style="margin-top:34px;">Stand: Juni 2026</p>
+<h1>Datenschutz</h1>
+<p class="vor">Diese Erklärung beschreibt, wie auf dieser Website mit Personendaten umgegangen wird, nach dem schweizerischen Datenschutzgesetz (DSG).</p>
+<address>Verantwortlich: Gian Kappeler, Kapprompt<br><a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></address>
+<h2>Grundsatz</h2>
+<p>Diese Website setzt keine Cookies, nutzt keine Tracking-, Analyse- oder Werbedienste und führt keine Benutzerkonten. Schriften, 3D-Bibliothek, Daten und KI-Modelle liegen auf dieser Website. Beim Besuch wird keine Verbindung zu fremden Servern aufgebaut.</p>
+<h2>Archivierte Fassung vom Juni 2026</h2>
+<p>Unter /version/6-26/ liegt die frühere Fassung dieser Website. Auch sie lädt von selbst nichts von fremden Servern. Einzige Ausnahme ist die damalige 3D-Figur: Sie kommt vom Dienst Spline (USA) und wird erst geladen, wenn du auf den entsprechenden Knopf klickst. Dabei erfährt Spline deine IP-Adresse.</p>
+<h2>Kamera</h2>
+<p>Im Kapitel mit der Figur Kap kannst du deine Kamera einschalten, damit sie Handzeichen erkennt. Das geschieht nur, wenn du auf den Knopf klickst und dein Browser deine Erlaubnis hat. Das Bild wird direkt in deinem Browser ausgewertet. Es wird weder gespeichert noch übertragen. Schaltest du die Kamera aus, stoppt sie sofort. Verlässt du das Kapitel, stoppt sie nach wenigen Sekunden von selbst.</p>
+<h2>Zeichnungen und Eingaben</h2>
+<p>Was du zeichnest, anklickst oder in die Felder schreibst, wird ebenfalls nur in deinem Browser verarbeitet und verschwindet, wenn du die Seite schliesst. Auch die Tiere, die laufen lernen, üben nur auf deinem Gerät.</p>
+<h2>Sprache</h2>
+<p>Die Seite richtet sich nach der Sprache deines Browsers. Wählst du oben rechts eine andere, steht die Wahl nur in der Adresse der Seite. Gespeichert wird nichts.</p>
+<h2>Hosting</h2>
+<p>Die Website wird bei Vercel Inc. (USA) betrieben. Beim Aufruf verarbeitet der Anbieter technisch notwendige Verbindungsdaten, zum Beispiel IP-Adresse, Datum und Uhrzeit, abgerufene Datei und Browsertyp. Diese Daten dienen dem sicheren und stabilen Betrieb und werden nicht verwendet, um einzelne Personen zu identifizieren.</p>
+<h2>Kontakt per E-Mail</h2>
+<p>Wenn du eine E-Mail schreibst, werden deine Angaben nur verwendet, um dir zu antworten. Sie werden nicht an Dritte weitergegeben und nicht für Werbung genutzt.</p>
+<h2>Deine Rechte</h2>
+<p>Du hast im Rahmen des anwendbaren Datenschutzrechts das Recht auf Auskunft, Berichtigung und Löschung deiner Personendaten. Du kannst eine Bearbeitung auch einschränken lassen oder ihr widersprechen. Eine E-Mail an die Adresse oben genügt.</p>
+<h2>Änderungen</h2>
+<p>Diese Erklärung kann angepasst werden, wenn sich die Website oder die Rechtslage ändert. Es gilt die hier veröffentlichte Fassung.</p>
+<p class="stand">Stand: Dezember 2026</p>
 </main>
-
-<footer>
-  © 2026 Kapprompt · <a href="index.html">Startseite</a> · <a href="impressum.html">Impressum</a> ·
-  <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a>
-</footer>
+<footer class="fuss"><p class="zeile">© 2026 Kapprompt, ein Projekt von Gian Kappeler · <a href="/">Startseite</a> · <a href="/impressum.html">Impressum</a> · <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></p></footer>
+<script type="module" src="/assets/js/core/sprache.js"></script>
 </body>
 </html>

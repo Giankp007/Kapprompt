@@ -1,0 +1,3 @@
+vision_bundle.js (im Original vision_bundle.mjs) aus @mediapipe/tasks-vision (Apache-2.0, siehe LICENSE).
+Geändert von Kapprompt, Dezember 2026: Der Versand von Nutzungsstatistiken an odml.pa.googleapis.com wurde entfernt.
+Die Handerkennung läuft dadurch vollständig im Browser, ohne Verbindung zu fremden Servern.

@@ -1,89 +1,52 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Impressum — Kapprompt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impressum: Kapprompt</title>
 <meta name="description" content="Impressum und rechtliche Angaben zu kapprompt.ch.">
 <meta name="robots" content="index,follow">
-<link rel="icon" type="image/png" href="assets/img/logo.png">
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-400.woff2" crossorigin>
-<style>
-  @font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('assets/fonts/inter-400.woff2') format('woff2');}
-  @font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url('assets/fonts/inter-600.woff2') format('woff2');}
-  @font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('assets/fonts/inter-700.woff2') format('woff2');}
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  :root{--ink:#f5f5f0;--mut:#b6ad9d;--warm:#faae33;--line:rgba(245,245,240,.12);}
-  body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0b0a08;color:var(--ink);
-    line-height:1.65;-webkit-font-smoothing:antialiased;}
-  a{color:var(--warm);text-decoration:none;}
-  a:hover{text-decoration:underline;}
-  .bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
-    padding:16px clamp(20px,5vw,64px);background:rgba(11,10,8,.78);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);}
-  .bar .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;color:var(--ink);}
-  .bar .brand img{height:22px;}
-  .bar .brand .p{font-weight:400;color:var(--warm);}
-  .bar .home{font-size:14px;color:var(--mut);}
-  main{max-width:760px;margin-inline:auto;padding:clamp(48px,9vh,110px) clamp(20px,5vw,40px) 80px;}
-  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
-  h1{font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.04em;margin:14px 0 8px;font-weight:700;}
-  h2{font-size:1.25rem;letter-spacing:-.02em;margin:38px 0 10px;font-weight:600;}
-  p{color:var(--mut);margin:10px 0;}
-  .card{margin-top:26px;padding:24px 26px;border:1px solid var(--line);border-radius:10px;
-    background:linear-gradient(180deg,#16130f,#100d0b);}
-  .card p{color:var(--ink);}
-  .muted{font-size:14px;color:var(--mut);}
-  footer{border-top:1px solid var(--line);padding:28px clamp(20px,5vw,40px);text-align:center;color:var(--mut);font-size:13px;}
-  footer a{color:var(--mut);}
-</style>
+<meta name="theme-color" content="#06080b">
+<script>/* Sprache: aus der Adresse, sonst vom Browser. Ohne Cookie, ohne Speicher. */(function(d,m,l){l=m&&m[1];if(!l&&!/bot|crawl|spider|preview/i.test(navigator.userAgent)){(navigator.languages||[navigator.language]).some(function(x){x=x.slice(0,2);return /^(de|en|fr|el)$/.test(x)&&(l=x)});l=l||'en'}if(l&&l!=='de'){d.lang=l;d.classList.add('wechselt');setTimeout(function(){d.classList.remove('wechselt')},5000)}})(document.documentElement,/[?&]lang=(de|en|fr|el)(?:&|$)/.exec(location.search))</script>
+<link rel="icon" type="image/png" href="/assets/img/icon.png">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/mona-sans.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/seite.css">
 </head>
-<body>
-<header class="bar">
-  <a class="brand" href="index.html"><img src="assets/img/logo.png" alt=""><span>Kap<span class="p">prompt</span></span></a>
-  <a class="home" href="index.html">← Zur Startseite</a>
-</header>
-
+<body class="blatt" data-texte="blatt">
+<header class="kopf"><a class="marke" href="/"><img src="/assets/img/icon.png" alt="" width="30" height="30"><span>Kapprompt</span></a><a class="zurueck" href="/">Zur Startseite</a></header>
 <main>
-  <span class="eyebrow">Rechtliches</span>
-  <h1>Impressum</h1>
-  <p>Angaben gemäss schweizerischem Recht (Art. 3 Abs. 1 lit. s UWG).</p>
-
-  <div class="card">
-    <p><strong>Kapprompt</strong></p>
-    <p>Gian Kappeler</p>
-    <p>E-Mail: <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></p>
-  </div>
-
-  <h2>Verantwortlich für den Inhalt</h2>
-  <p>Gian Kappeler, erreichbar unter der oben genannten E-Mail-Adresse.</p>
-
-  <h2>Haftung für Inhalte</h2>
-  <p>Die Inhalte dieser Website wurden mit grösstmöglicher Sorgfalt erstellt. Für die Richtigkeit,
-  Vollständigkeit und Aktualität der Inhalte wird jedoch keine Gewähr übernommen. Diese Seite dient
-  als Schaufenster aktueller Möglichkeiten künstlicher Intelligenz und stellt keine Beratung dar.</p>
-
-  <h2>Haftung für Links</h2>
-  <p>Diese Website lädt zur Darstellung der 3D-Inhalte externe Ressourcen nach (siehe
-  <a href="datenschutz.html">Datenschutzerklärung</a>). Für die Inhalte verlinkter oder
-  eingebundener externer Seiten sind ausschliesslich deren Betreiber verantwortlich. Zum Zeitpunkt
-  der Einbindung waren keine rechtswidrigen Inhalte erkennbar.</p>
-
-  <h2>Urheberrecht</h2>
-  <p>Die von Kapprompt erstellten Inhalte und 3D-Szenen (Produkt, Wohnzimmer, schwebende Objekte,
-  Perspektiv-Karten) unterliegen dem schweizerischen Urheberrecht. Die interaktive 3D-Figur sowie
-  die kinematische Fahrzeugsequenz stammen aus öffentlichen Demos Dritter; die jeweiligen Marken-,
-  Bild- und Urheberrechte verbleiben bei deren Inhabern.</p>
-
-  <h2>Schriften</h2>
-  <p class="muted">Inter, Instrument Serif und Anton — alle unter der SIL Open Font License.</p>
-
-  <p class="muted" style="margin-top:34px;">Stand: Juni 2026</p>
+<h1>Impressum</h1>
+<p class="vor">Kapprompt ist ein privates Projekt. Es verkauft nichts, bietet nichts an und zeigt keine Werbung.</p>
+<address>Kapprompt<br>Gian Kappeler<br><a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></address>
+<h2>Verantwortlich für den Inhalt</h2>
+<p>Gian Kappeler, erreichbar unter der oben genannten E-Mail-Adresse.</p>
+<h2>Haftung für Inhalte</h2>
+<p>Die Inhalte dieser Website wurden mit grösstmöglicher Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität wird jedoch keine Gewähr übernommen. Die Seite zeigt, was mit künstlicher Intelligenz heute möglich ist, und stellt keine Beratung dar.</p>
+<h2>Haftung für Links</h2>
+<p>Die Website verweist auf Quellen Dritter. Für deren Inhalte sind ausschliesslich die jeweiligen Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine rechtswidrigen Inhalte erkennbar.</p>
+<h2>Urheberrecht</h2>
+<p>Die Texte, 3D-Szenen und Programme dieser Website wurden für Kapprompt erstellt und unterliegen dem schweizerischen Urheberrecht. Ausgenommen sind die folgenden Daten und Werkzeuge.</p>
+<h2>Marken</h2>
+<p>Der Motor ist frei nachgebaut und orientiert sich an veröffentlichten Eckdaten (Bohrung, Hub, Drehzahl) des Reihensechszylinders im BMW M3. Kapprompt steht in keiner Verbindung zur BMW AG oder zu anderen genannten Unternehmen. Marken gehören ihren Inhabern.</p>
+<h2>Verwendete Daten und Werkzeuge</h2>
+<ul>
+<li>Höhenmodell und Luftbild: © swisstopo (swissALTI3D, SWISSIMAGE)</li>
+<li>Gelände auf italienischer Seite: Terrain Tiles auf AWS (Mapzen), enthält Copernicus-Daten (EU-DEM), finanziert von der Europäischen Union</li>
+<li>Gebäude und Bahnlinie: © OpenStreetMap-Mitwirkende, <a href="https://www.openstreetmap.org/copyright" rel="noopener">ODbL</a></li>
+<li>Küstenlinien und Städte: Natural Earth (gemeinfrei)</li>
+<li>Proteinstruktur: Protein Data Bank, Eintrag 1EMA (Ormö et al., 1996)</li>
+<li>Wortvektoren: fastText, Grave et al., 2018, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noopener">CC BY-SA 3.0</a>, auf rund 600 Wörter pro Sprache gekürzt</li>
+<li>Trainingszeichnungen: The Quick, Draw! Dataset von Google, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener">CC BY 4.0</a></li>
+<li>Trainingszeichnungen von Herzen: HASYv2, Martin Thoma, 2017, <a href="https://zenodo.org/records/259444" rel="noopener">Zenodo 259444</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL</a></li>
+<li>Handerkennung: MediaPipe von Google (Apache-2.0), angepasst</li>
+<li>Oberflächen im Wohnzimmer und am Fels: Poly Haven (CC0)</li>
+<li>Rechenzeit der Bilder für «Interstellar»: James, von Tunzelmann, Franklin, Thorne, 2015, <a href="https://arxiv.org/abs/1502.03808" rel="noopener">arXiv 1502.03808</a></li>
+<li>3D-Bibliothek: Three.js (MIT)</li>
+<li>Schriften: Mona Sans von GitHub, für griechische Buchstaben Roboto Flex von Google (beide SIL Open Font License)</li>
+</ul>
+<p class="stand">Stand: Dezember 2026</p>
 </main>
-
-<footer>
-  © 2026 Kapprompt · <a href="index.html">Startseite</a> · <a href="datenschutz.html">Datenschutz</a> ·
-  <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a>
-</footer>
+<footer class="fuss"><p class="zeile">© 2026 Kapprompt, ein Projekt von Gian Kappeler · <a href="/">Startseite</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></p></footer>
+<script type="module" src="/assets/js/core/sprache.js"></script>
 </body>
 </html>

@@ -143,7 +143,6 @@ var dpr=Math.min(devicePixelRatio||1,2);
  sv.addEventListener("load",ready);
  // robust fallback: hide the loader as soon as the viewer's canvas exists
  var poll=setInterval(function(){try{if(sv.shadowRoot&&sv.shadowRoot.querySelector("canvas")){ready();clearInterval(poll);}}catch(e){}},400);
- setTimeout(function(){clearInterval(poll);if(!loaded&&fb)fb.textContent="3D-Figur konnte nicht geladen werden — am besten am Desktop ansehen.";},14000);
 
  // figure follows the REAL mouse; only when the user is idle does it gently
  // look around on its own (synthetic drive yields to real pointer activity)
@@ -185,8 +184,10 @@ var dpr=Math.min(devicePixelRatio||1,2);
    if(last===u)return;ctx.drawImage(im[u],0,0,canvas.width,canvas.height);last=u;};
  var onFirst=function(){if(first)return;first=true;draw(0);if(loader)loader.classList.add("hidden");};
  var load=function(i){var g=new Image();g.decoding="async";g.onload=function(){if(i===0)onFirst();};g.src=url(i);im[i]=g;};
- var INIT=Math.min(28,FN);for(var i=0;i<INIT;i++)load(i);
- (function rest(c){if(c>=FN)return;var e=Math.min(FN,c+28);for(var j=c;j<e;j++)load(j);setTimeout(function(){rest(e);},50);})(INIT);
+ // Archiv: die 49 MB Bildfolge erst holen, wenn das Kino in die Nähe kommt
+ var holen=function(){var INIT=Math.min(28,FN);for(var i=0;i<INIT;i++)load(i);
+ (function rest(c){if(c>=FN)return;var e=Math.min(FN,c+28);for(var j=c;j<e;j++)load(j);setTimeout(function(){rest(e);},50);})(INIT);};
+ new IntersectionObserver(function(es,o){if(es.some(function(e){return e.isIntersecting;})){o.disconnect();holen();}},{rootMargin:"250% 0px 250% 0px"}).observe(section);
  var immerse=function(){var bw=card.offsetWidth,bh=card.offsetHeight;if(bw<=0||bh<=0)return 1.6;return Math.max(innerWidth/bw,innerHeight/bh)*1.03;};
  var spread=function(){return innerWidth<768?80:60;};
  var apply=function(){var r=section.getBoundingClientRect(),tot=section.offsetHeight-innerHeight;var p=tot>0?clamp(-r.top/tot,0,1):0,sI=immerse(),sc,tx,op;

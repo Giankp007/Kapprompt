@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kapprompt im Juni 2026: die erste Fassung</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.kapprompt.ch/">
+<script>if(!/\/(index\.html)?$/.test(location.pathname))location.replace(location.pathname+"/"+location.hash)</script>
+<meta name="description" content="Ein Schaufenster dafür, was künstliche Intelligenz heute schon kann. Scroll dich durch.">
+<meta name="theme-color" content="#02030a">
+<script>/* Sprache: aus der Adresse, sonst vom Browser. Ohne Cookie, ohne Speicher. */(function(d,m,l){l=m&&m[1];if(!l&&!/bot|crawl|spider|preview/i.test(navigator.userAgent)){(navigator.languages||[navigator.language]).some(function(x){x=x.slice(0,2);return /^(de|en|fr|el)$/.test(x)&&(l=x)});l=l||'en'}if(l&&l!=='de'){d.lang=l;d.classList.add('wechselt');setTimeout(function(){d.classList.remove('wechselt')},5000)}})(document.documentElement,/[?&]lang=(de|en|fr|el)(?:&|$)/.exec(location.search))</script>
+<meta property="og:title" content="Kapprompt — Eine Reise durch die Welt der KI">
+<meta property="og:description" content="Was KI heute schon kann, grenzt an Magie. Scroll dich durch.">
+<meta property="og:image" content="assets/img/logo.png">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-200.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/anton-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-400.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/showcase.css?v=3">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three.module.min.js",
+    "three/addons/": "./assets/vendor/addons/"
+  }
+}
+</script>
+<style>
+html.wechselt body{visibility:hidden}
+@font-face{font-family:'Griechisch';src:url('../../assets/fonts/griechisch.woff2') format('woff2');font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0370-03FF}
+html[lang=el]{--sans:'Griechisch','Inter',system-ui,sans-serif;--cond:'Griechisch','Inter',sans-serif;--serif:Georgia,'Times New Roman',serif}
+html[lang=el] :is(.amber h2,.amber-marquee .t,.fact .stat){font-weight:820;font-stretch:75%}html[lang=el] .amber h2{font-size:clamp(2.6rem,8vw,6.6rem)}html[lang=el] .fact .stat{font-size:clamp(2rem,3.4vw,2.7rem)}
+.sprachen{position:fixed;top:20px;right:26px;z-index:96;font:500 14.5px/1.5 var(--sans);color:#e9f0f4;}
+.sprachen summary{display:flex;align-items:center;gap:.45rem;list-style:none;cursor:pointer;padding:.42rem .8rem;border-radius:8px;font-weight:600;background:rgba(6,9,12,.62);box-shadow:inset 0 0 0 1px rgba(214,230,240,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);user-select:none;-webkit-user-select:none;}
+.sprachen summary::-webkit-details-marker{display:none;}
+.sprachen summary::after{content:"";width:.42rem;height:.42rem;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-.14rem) rotate(45deg);transition:transform .2s ease;}
+.sprachen[open] summary::after{transform:translateY(.1rem) rotate(225deg);}
+.sprachen div{position:absolute;right:0;top:calc(100% + 6px);display:grid;min-width:9.5rem;padding:5px;border-radius:11px;background:rgba(9,13,17,.94);box-shadow:inset 0 0 0 1px rgba(214,230,240,.22),0 18px 40px -12px rgba(2,5,8,.7);color:#e9f0f4;}
+.sprachen a{padding:.62rem .85rem;border-radius:7px;text-decoration:none;color:#c3d0d8;transition:background .15s,color .15s;}
+.sprachen a:hover{background:rgba(214,230,240,.12);color:#e9f0f4;}
+.sprachen a[aria-current]{color:#ff7a48;}
+.fassung{position:fixed;top:20px;right:112px;z-index:95;display:flex;font:500 14.5px/1.5 var(--sans);border-radius:8px;background:rgba(6,9,12,.62);box-shadow:inset 0 0 0 1px rgba(214,230,240,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.fassung>*{padding:.42rem .95rem;border-radius:8px;color:#b5c2cb;transition:color .2s}
+.fassung a:hover,.fassung a:focus-visible{color:#fff}.fassung [aria-current]{background:#e9f0f4;color:#0c1318;font-weight:600}
+.stage .fb button{font:600 15px/1.4 var(--sans);color:#0c1318;background:#e9f0f4;border:0;border-radius:8px;padding:.75rem 1.2rem;cursor:pointer}
+@media (max-width:820px){.fassung{top:auto;bottom:18px;right:50%;transform:translateX(50%)}.sprachen{top:16px;right:16px}}
+</style>
+</head>
+<body data-texte="juni">
+
+<!-- NAV -->
+<nav class="fassung" aria-label="Fassung der Website"><span aria-current="page">Juni</span><a href="../../" title="Dieselbe Website, wie eine KI sie heute baut">Heute</a></nav>
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/img/logo.png" alt=""><span>Kap<span class="p">prompt</span></span></a>
+  <nav class="links">
+    <a href="#amber">Was KI kann</a>
+    <a href="#produkt">Produkt</a>
+    <a href="#showroom">Zuhause</a>
+    <a href="#robot">Interaktiv</a>
+    <a href="#kino">Kino</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- WORLD 1 — COSMIC: brain -> earth -->
+  <section class="hero" aria-label="Start">
+    <div class="hero-sticky">
+      <canvas id="cosmos" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <span class="chapter"><span class="num">01</span><span class="bar"></span>Die Reise beginnt</span>
+        <h1>Tritt ein in eine <b>neue Welt.</b></h1>
+        <p class="lede">Was künstliche Intelligenz heute schon kann, grenzt an Magie. Scroll dich nach unten — von einem Gedanken bis um die ganze Welt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 2 — AMBER: what AI can do -->
+  <section class="amber" id="amber" aria-label="Was KI heute kann">
+    <div class="wrap">
+      <span class="chapter reveal"><span class="num">02</span><span class="bar"></span>Was KI heute kann</span>
+      <h2 class="reveal">KI macht das <span class="red">Unmögliche</span> normal.</h2>
+      <p class="lede reveal">Vor wenigen Jahren noch Science-Fiction. Heute Alltag. Eine kleine Auswahl dessen, was gerade möglich ist.</p>
+    </div>
+    <div class="amber-marquee" aria-hidden="true">
+      <div class="t">
+        <span class="f">Text → Video</span><span>Bilder aus Worten</span><span class="f">Code in Sekunden</span><span>Stimmen klonen</span><span class="f">3D-Welten</span><span>Musik</span>
+        <span class="f">Text → Video</span><span>Bilder aus Worten</span><span class="f">Code in Sekunden</span><span>Stimmen klonen</span><span class="f">3D-Welten</span><span>Musik</span>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="facts">
+        <article class="fact reveal"><div class="sheen"></div><div class="stat">200 Mio.+</div><div class="label">Proteinstrukturen</div><p class="body">KI hat die 3D-Faltung von über 200 Millionen Proteinen vorhergesagt — nahezu jedes der Wissenschaft bekannte Protein. Eine Aufgabe, an der die Forschung jahrzehntelang sass.</p></article>
+        <article class="fact reveal"><div class="sheen"></div><div class="stat">Text → Film</div><div class="label">Bewegte Bilder aus Worten</div><p class="body">Aus einer geschriebenen Beschreibung erzeugt KI fotorealistische, bewegte Szenen — ohne Kamera, ohne Set, ohne Filmteam.</p></article>
+        <article class="fact reveal"><div class="sheen"></div><div class="stat">100+</div><div class="label">Sprachen in Echtzeit</div><p class="body">Gesprochene und geschriebene Sprache wird in über hundert Sprachen übersetzt — nahezu ohne Verzögerung, mitten im Gespräch.</p></article>
+        <article class="fact reveal"><div class="sheen"></div><div class="stat">Sekunden</div><div class="label">Code, der läuft</div><p class="body">KI schreibt, erklärt und repariert Programme in dutzenden Sprachen — von der ersten Zeile bis zur fertigen Anwendung, wie dieser hier.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 3 — PRODUCT CAN (scroll-driven, pinned) -->
+  <section class="sc sc-can" id="produkt" aria-label="Produktobjekt">
+    <div class="sc-pin">
+      <div class="sc-sticky" data-fallback="Für die 3D-Ansicht wird WebGL benötigt — am besten am Desktop.">
+        <canvas id="can-canvas" aria-label="Produktobjekt aus Glas und Metall, das sich beim Scrollen öffnet"></canvas>
+        <div class="sc-overlay">
+          <div class="sc-step" data-start="0" data-end="0.42">
+            <span class="chapter"><span class="num">03</span><span class="bar"></span>Produkt</span>
+            <h2>Ein Objekt, <em>ausgeleuchtet</em> wie im Film.</h2>
+            <p class="lede">Echte Geometrie, Glas und poliertes Metall — geformt vom Licht, nicht von einer Textur.</p>
+          </div>
+          <div class="sc-step" data-start="0.46" data-end="1">
+            <h2>Und es <em>öffnet sich.</em></h2>
+            <p class="lede">Je weiter du scrollst, desto mehr gibt der Deckel den Blick frei — auf das warme Licht, das im Inneren wartet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 4 — LIVING ROOM (scroll-driven, pinned) -->
+  <section class="sc sc-room" id="showroom" aria-label="3D-Wohnzimmer">
+    <div class="sc-pin sc-pin-tall">
+      <div class="sc-sticky" data-fallback="Für die 3D-Ansicht wird WebGL benötigt — am besten am Desktop.">
+        <canvas id="room-canvas" aria-label="Warmes, modernes 3D-Wohnzimmer, das sich beim Scrollen aufbaut"></canvas>
+        <div class="sc-overlay sc-overlay-room">
+          <div class="sc-step" data-start="0" data-end="0.4">
+            <span class="chapter"><span class="num">04</span><span class="bar"></span>Zuhause</span>
+            <h2>Ein Raum, <em>der lebt.</em></h2>
+            <p class="lede">Kein leerer Showroom — ein warmes Wohnzimmer aus Holz, Stoff, Glas und weichem Tageslicht.</p>
+          </div>
+          <div class="sc-step" data-start="0.46" data-end="1">
+            <h2>Jedes Stück <em>findet seinen Platz.</em></h2>
+            <p class="lede">Scroll dich hinein: Möbel, Pflanzen und Licht setzen sich, während die Kamera weich durch den Raum gleitet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 5 — FLOATING OBJECTS (scroll-driven, pinned) -->
+  <section class="sc sc-float" id="museum" aria-label="Schwebende Objekte">
+    <div class="sc-pin">
+      <div class="sc-sticky" data-fallback="Für die 3D-Ansicht wird WebGL benötigt — am besten am Desktop.">
+        <canvas id="float-canvas" aria-label="Schwebende 3D-Objekte, die durch den Raum wandern"></canvas>
+        <div class="sc-overlay sc-overlay-right">
+          <div class="sc-step" data-start="0" data-end="0.45">
+            <span class="chapter"><span class="num">05</span><span class="bar"></span>Im Fluss</span>
+            <h2>Alles in <span class="lime">Bewegung.</span></h2>
+            <p class="lede">Karten, Glas, Kugeln und Ringe wandern auf verschiedenen Tiefenebenen — kreuzen sich, ziehen vorbei, kommen nie zur Ruhe.</p>
+          </div>
+          <div class="sc-step" data-start="0.5" data-end="1">
+            <h2>Scroll <span class="lime">zieht sie auseinander.</span></h2>
+            <p class="lede">Je weiter du gehst, desto weiter öffnet sich der Schwarm — ein ruhiger, lebendiger 3D-Fluss statt einer starren Vitrine.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 6 — INTERACTIVE FIGURE (Spline, follows the mouse) -->
+  <section class="sc sc-robot" id="robot" aria-label="Interaktive 3D-Figur">
+    <div class="wrap grid">
+      <div class="copy reveal">
+        <span class="chapter"><span class="num">06</span><span class="bar"></span>Interaktiv</span>
+        <h2>Diese Figur <em>folgt deiner Maus.</em></h2>
+        <p class="lede">Ein 3D-Charakter, der lebt — er schaut sich um und folgt deinem Cursor durch den Raum. Bewege die Maus über die Figur und sie blickt dir nach.</p>
+      </div>
+      <div class="stage reveal">
+        <div class="fb"><button type="button" data-figur>Figur von spline.design laden</button></div>
+        <spline-viewer url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
+        <span class="cover" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 7 — PERSPECTIVE HIGHLIGHT CARDS -->
+  <section class="sc sc-cards" id="karten" aria-label="Interaktive Perspektiv-Karten">
+    <div class="wrap">
+      <span class="chapter reveal"><span class="num">07</span><span class="bar"></span>Perspektive</span>
+      <h2 class="reveal">Karten mit <em>Tiefe.</em></h2>
+      <p class="lede reveal">3D-Neigung nach Mausposition, ein Lichtreflex wandert über die Oberfläche, der aktive Rand glüht dezent — der Inhalt bleibt ruhig und lesbar.</p>
+      <div class="deck">
+        <article class="phc reveal">
+          <span class="ix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 3v18"/><path d="M5 7l7 4 7-4"/></svg></span>
+          <span class="kf">Material</span>
+          <h3>Echte Reflexionen</h3>
+          <p>Physikalisch basierte Materialien mit Environment-Light statt aufgemalter Verläufe — Glas reagiert auf das Licht im Raum.</p>
+        </article>
+        <article class="phc reveal">
+          <span class="ix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+          <span class="kf">Licht</span>
+          <h3>Flächen &amp; Rim-Light</h3>
+          <p>Area Lights und Rim-Light formen die Kanten der Objekte — kinematisch ausgeleuchtet, ohne harte Schatten.</p>
+        </article>
+        <article class="phc reveal">
+          <span class="ix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-9 4 6 3-4 4 7z"/><path d="M3 21h18"/></svg></span>
+          <span class="kf">Motion</span>
+          <h3>Organische Bewegung</h3>
+          <p>Schweben, Kippen, Gleiten und Öffnen — gesteuert aus Scroll-Fortschritt, Mausposition und ruhiger Idle-Motion.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD 4 — CINEMA (serif, achromatic) -->
+  <section class="cinema-intro" id="kino" aria-label="Kino">
+    <div class="wrap">
+      <span class="chapter reveal"><span class="num">08</span><span class="bar"></span>Kino</span>
+      <h2 class="reveal">Aus Pixeln wird <em>Kino.</em></h2>
+      <p class="lede reveal">Scroll weiter — und übernimm die Regie. Jeder Frame folgt deiner Bewegung.</p>
+    </div>
+  </section>
+  <section class="scrub" aria-label="Kinematische Bildsequenz beim Scrollen">
+    <div class="scrub-sticky">
+      <h2 class="scrub-title top">Kino</h2>
+      <div class="scrub-card">
+        <canvas id="scrub-canvas" aria-label="Fahrzeugsequenz, gesteuert durch Scrollen"></canvas>
+        <div class="vig" aria-hidden="true"></div>
+        <div class="scrub-loader">Sequenz wird geladen …</div>
+      </div>
+      <p class="scrub-title bottom" aria-hidden="true">Realität</p>
+    </div>
+  </section>
+  <p class="cinema-cap reveal">Gesteuert allein durch dein Scrollen.</p>
+
+  <!-- WORLD 5 — QUIET close -->
+  <section class="quiet" id="schluss" aria-label="Abschluss">
+    <div class="wrap">
+      <span class="chapter reveal"><span class="num">09</span><span class="bar"></span>Ende der Reise</span>
+      <h2 class="reveal">Und das ist erst <b>der Anfang.</b></h2>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="fb"><img src="assets/img/logo.png" alt="Kapprompt"><span class="nm">Kap<span class="p">prompt</span></span></div>
+    </div>
+    <div class="legal">
+      <div>
+        <h4>Datenschutz</h4>
+        <p>Diese Seite setzt keine Cookies und nutzt keine Tracking- oder Analyse-Tools. Schriften und Bilder sind lokal eingebunden.</p>
+        <p>Die 3D-Szenen werden lokal im Browser gerendert; die Bibliothek Three.js liegt in diesem Archiv lokal. Nur wenn du die interaktive 3D-Figur per Klick lädst, werden Dateien von unpkg.com und spline.design geholt. Dabei wird deine IP-Adresse an diese Server übermittelt.</p>
+        <p>Kontakt: <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a></p>
+      </div>
+      <div>
+        <h4>Hinweis</h4>
+        <p>Diese Seite dient ausschliesslich Anschauungszwecken — als Schaufenster aktueller KI-Fähigkeiten. Keine Gewähr für die Vollständigkeit der Angaben.</p>
+        <p>Die 3D-Szenen (Produkt, Wohnzimmer, schwebende Objekte, Perspektiv-Karten) sind eigens mit Three.js gebaut. Die interaktive 3D-Figur und die Fahrzeugsequenz stammen aus öffentlichen Demos Dritter; Marken- und Bildrechte verbleiben bei den jeweiligen Inhabern.</p>
+      </div>
+    </div>
+    <div class="copy">© 2026 <b>Kapprompt</b> · Ein Projekt von Gian Kappeler · <a href="mailto:mail@gian-kappeler.ch">mail@gian-kappeler.ch</a> · <a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js?v=3" defer></script>
+<script src="assets/js/archiv.js" defer></script>
+<script type="module" src="assets/js/showcase/index.js"></script>
+<script type="module" src="../../assets/js/core/sprache.js"></script>
+</body>
+</html>
