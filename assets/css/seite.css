@@ -55,6 +55,9 @@ time{font-variant-numeric:tabular-nums;}
 /* weicher Schatten hinter dem Text, blendet mit ihm ein und aus */
 .schritt::before{content:"";opacity:var(--schatten,1);position:absolute;z-index:-1;inset:-26vh -20vw calc(-1*var(--unten)) calc(-1*var(--rand));pointer-events:none;background:radial-gradient(ellipse 92% 88% at 14% 82%,rgba(4,7,10,.80) 0%,rgba(4,7,10,.60) 38%,rgba(4,7,10,.22) 68%,transparent 100%);}
 #start .schritt::before,#ende .schritt::before,.kino .titel::before{display:none;}
+/* Nahaufnahme der Uhr: helles Metall hinter Text und Kopfzeile abdunkeln */
+#uhr .schritt::before{background:radial-gradient(ellipse 84% 80% at 14% 82%,rgba(4,7,10,.90) 0%,rgba(4,7,10,.74) 38%,rgba(4,7,10,.28) 68%,transparent 100%);}
+#uhr:not(.ohne-3d) .haft::after{content:"";position:absolute;inset:0 0 auto 0;height:15%;background:linear-gradient(rgba(4,7,10,.78),transparent);pointer-events:none;}
 
 .schritt.rechts{left:auto;right:var(--rand);width:min(29rem,38vw);}
 .schritt.rechts::before{inset:-20vh calc(-1*var(--rand)) calc(-1*var(--unten)) -16vw;background:radial-gradient(ellipse 88% 90% at 78% 84%,rgba(4,7,10,.82) 0%,rgba(4,7,10,.62) 40%,rgba(4,7,10,.2) 70%,transparent 100%);}
@@ -96,6 +99,8 @@ time{font-variant-numeric:tabular-nums;}
 .regler button[aria-pressed="true"]{background:var(--schnee);color:#0a0e12;}
 .regler .leise,.knoepfe .leise{color:var(--schnee);font-weight:560;cursor:pointer;background:rgba(6,9,12,.62);border:1px solid rgba(214,230,240,.2);border-radius:8px;padding:.72rem 1rem;}.regler .leise:hover,.knoepfe .leise:hover{background:rgba(40,52,62,.8);}
 #lernen{cursor:pointer;}#lernen .schritt{cursor:auto;}
+/* Schwimmleinen hinter dem Text zurücknehmen */
+#lernen .schritt::before{background:radial-gradient(ellipse 88% 86% at 14% 80%,rgba(3,8,12,.90) 0%,rgba(3,8,12,.74) 40%,rgba(3,8,12,.26) 70%,transparent 100%);}
 
 /* Pult: Text links, Auswahl rechts, das Motiv darüber bleibt frei */
 .schritt.pult{right:var(--rand);width:auto;display:grid;grid-template-columns:minmax(20rem,28rem) minmax(0,1fr);gap:0 clamp(2rem,4vw,4.5rem);align-items:end;}

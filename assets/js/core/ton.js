@@ -8,7 +8,8 @@ export class Ton {
     this.btn.setAttribute('aria-pressed', this.an); this.btn.lastElementChild.textContent = t(this.an ? 'Ton aus' : 'Ton an');
   }
   bau() {
-    const c = this.ctx = new AudioContext(), m = this.master = c.createGain(); m.gain.value = 0; const k = c.createDynamicsCompressor(); const aus = c.createGain(); aus.gain.value = .84; m.connect(k).connect(aus).connect(c.destination);
+    const c = this.ctx = new AudioContext(), m = this.master = c.createGain(); m.gain.value = 0; const k = c.createDynamicsCompressor(); const aus = c.createGain(); aus.gain.value = .42; // danach weiche Grenze: bis 0.7 unverändert, darüber sanft gegen 0.97, damit kein Knall übersteuert
+    const gr = c.createWaveShaper(), gk = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); gk[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); } gr.curve = gk; m.connect(k).connect(aus).connect(gr).connect(c.destination);
     // Raumhall aus Rauschen
     const L = c.sampleRate * 3.2, ir = c.createBuffer(2, L, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
     this.hall = c.createConvolver(); this.hall.buffer = ir; const hg = c.createGain(); hg.gain.value = .5; this.hall.connect(hg).connect(m);

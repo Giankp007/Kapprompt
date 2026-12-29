@@ -10,13 +10,13 @@ Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbin
 | --- | --- | --- |
 | Start | 120 000 Punkte werden vom Gehirn zur Erde | `worlds/kosmos.js` |
 | Protein | eine Perlenkette faltet sich zu GFP (PDB 1EMA), leuchtet und wird zum Lichtpunkt einer Qualle | `worlds/protein.js`, `core/qualle.js` |
-| Uhrwerk | mechanische Uhr aus 127 Teilen, zeigt die echte Zeit | `worlds/uhr.js` |
+| Uhrwerk | automatische Uhr aus 154 Teilen mit Rotor, 21 Steinen, echten Übersetzungen und Schliffen, zeigt die echte Zeit | `worlds/uhr.js` |
 | Motor | Reihensechszylinder mit zwei Turbos im Schnitt, mit Gaspedal und gerechnetem Klang | `worlds/motor.js` |
 | Raum | Wohnzimmer, das auf Sätze und Knöpfe reagiert: Zeit, Regen, Gewitter, Schnee, Feuerfarbe, Lampen, Stoffe | `worlds/raum.js` |
 | Sprache | rund 600 Wörter pro Sprache nach Bedeutung geordnet, mit Wortrechner | `worlds/worte.js` |
 | Figur | Kap folgt der Maus und erkennt Handzeichen über die Kamera | `worlds/figur.js` |
 | Netz | neuronales Netz erkennt 60 gezeichnete Dinge und zeigt seine Neuronen | `worlds/netz.js` |
-| Laufen lernen | Reh, Dackel oder Giraffe lernen per Evolution laufen, Training live im Worker | `worlds/lernen.js`, `core/laeufer.js`, `core/tierhaut.js` |
+| Laufen lernen | Reh, Dackel oder Giraffe lernen per Evolution laufen und schwimmen, Training live im Worker, Wellen auf der Grafikkarte | `worlds/lernen.js`, `core/laeufer.js`, `core/tierhaut.js`, `core/wasser.js` |
 | Raumzeit | Schwarzes Loch, Lichtwege nach Schwarzschild | `worlds/loch.js` |
 | Kino | ein Tag am Matterhorn aus amtlichen Höhendaten, mit Regiepult | `worlds/alpen.js` |
 | Schluss | die Punkte vom Anfang werden zum Logo | `worlds/kosmos.js` |

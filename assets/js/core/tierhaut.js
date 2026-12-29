@@ -16,17 +16,18 @@ const zahlen = () => { const c = document.createElement('canvas'); c.width = 102
 const HAUT = /* glsl */`
 attribute vec4 knochen,gewicht; uniform highp sampler2D stell; uniform float mass;
 void haut(inout vec3 p,inout vec3 n){ vec2 q=vec2(0.),m=vec2(0.); for(int i=0;i<4;i++){ vec4 k=texelFetch(stell,ivec2(int(knochen[i]+.5),gl_InstanceID),0); float w=gewicht[i]; q+=w*(vec2(k.x*p.x-k.y*p.y,k.y*p.x+k.x*p.y)+k.zw); m+=w*vec2(k.x*n.x-k.y*n.y,k.y*n.x+k.x*n.y); } vec4 a=texelFetch(stell,ivec2(20,gl_InstanceID),0); p=vec3(q,p.z*a.x+a.y); n=vec3(m,n.z*a.x); }`;
-export function fell(n) {
-  const daten = new Float32Array(BR * n * 4), stell = new THREE.DataTexture(daten, BR, n, THREE.RGBAFormat, THREE.FloatType); const u = { stell: { value: stell }, mass: { value: 1 }, art: { value: 0 }, decke: { value: new THREE.Vector3() }, num: { value: zahlen() }, nm: { value: new THREE.Vector3(0, .05, .15) } };
+export function fell(n, wasser) {
+  const daten = new Float32Array(BR * n * 4), stell = new THREE.DataTexture(daten, BR, n, THREE.RGBAFormat, THREE.FloatType); const u = { stell: { value: stell }, mass: { value: 1 }, art: { value: 0 }, decke: { value: new THREE.Vector3() }, num: { value: zahlen() }, nm: { value: new THREE.Vector3(0, .05, .15) }, nass: wasser.nass, tt: wasser.tt, nurOben: { value: 0 } };
   const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .78, metalness: 0, sheen: .55, sheenRoughness: .55, sheenColor: new THREE.Color(0xffe9d6) });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HAUT}\nattribute vec4 fell; attribute float stoff; varying vec3 vR; varying vec4 vF; varying float vA; flat varying vec4 vI; vec3 hp,hn;`)
-      .replace('#include <beginnormal_vertex>', 'hp=position*mass; hn=normal; vR=hp; vF=fell; vA=stoff; vI=texelFetch(stell,ivec2(20,gl_InstanceID),0); vI.y=float(gl_InstanceID); haut(hp,hn); vec3 objectNormal=normalize(hn);').replace('#include <begin_vertex>', 'vec3 transformed=hp;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HAUT}\nattribute vec4 fell; attribute float stoff; varying vec3 vR; varying vec4 vF; varying float vA; flat varying vec4 vI; varying float vW; uniform float nass,tt; vec3 hp,hn;`)
+      .replace('#include <beginnormal_vertex>', 'hp=position*mass; hn=normal; vR=hp; vF=fell; vA=stoff; vI=texelFetch(stell,ivec2(20,gl_InstanceID),0); vI.y=float(gl_InstanceID); haut(hp,hn); vec3 objectNormal=normalize(hn);').replace('#include <begin_vertex>', 'vec3 transformed=hp; vW=hp.y; { float u=max(-hp.y,0.)*nass; transformed.y+=u*.20; transformed.x+=sin(hp.y*9.+tt*3.1+hp.z*5.)*.05*u; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vR; varying vec4 vF; varying float vA; flat varying vec4 vI; uniform int art; uniform vec3 decke,nm; uniform sampler2D num; float fTuch=0.,fAuge=0.;
+varying vec3 vR; varying vec4 vF; varying float vA; flat varying vec4 vI; uniform int art; uniform vec3 decke,nm; varying float vW; uniform float nass,tt,nurOben; uniform sampler2D num; float fTuch=0.,fAuge=0.;
 vec3 h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
 float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i).x,h3(i+vec3(1,0,0)).x,f.x),mix(h3(i+vec3(0,1,0)).x,h3(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(h3(i+vec3(0,0,1)).x,h3(i+vec3(1,0,1)).x,f.x),mix(h3(i+vec3(0,1,1)).x,h3(i+vec3(1,1,1)).x,f.x),f.y),f.z); }`).replace('#include <color_fragment>', `#include <color_fragment>
+if(nurOben>.5&&vW<0.) discard;
 { vec3 q=vR, c=pow(max(vF.rgb,0.),vec3(2.2)); float muster=clamp(vF.a,0.,1.); float weit=length(vViewPosition), nah=smoothstep(16.,5.,weit), haar=n3(q*vec3(70.,190.,190.))*.6+n3(q*vec3(150.,420.,420.))*.4;
   fAuge=step(1.5,vA); float mitte=(decke.x+decke.y)*.5, unten=decke.z+.018*cos((q.x-mitte)/(decke.y-decke.x)*3.14159), aa=fwidth(q.x)+fwidth(q.y)+.0015;
   float tuch=smoothstep(-aa,aa,min(min(q.x-decke.x+.002,decke.y+.002-q.x),q.y-unten+.002)), gurt=smoothstep(aa,-aa,abs(q.x-mitte)-.017)*step(q.y,unten)*step(unten-.32,q.y); fTuch=max(tuch,gurt)*(1.-fAuge); float ra=max(max(decke.x-q.x,q.x-decke.y),unten-q.y), kante=(1.-tuch)*exp(-max(ra,0.)*150.);
@@ -35,8 +36,9 @@ float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mi
   c*=mix(1.,.72+.56*haar,nah*.9)*(.93+.14*n3(q*14.))*(1.-.55*kante);
   if(fTuch>0.){ vec3 t=mix(vec3(.76,.78,.78),vec3(1.,.205,.040),vI.z); float seit=q.z>0.?1.:-1.; vec2 z=vec2((q.x-nm.x)*seit,q.y-nm.y)/nm.z+.5; float zi=0.; if(all(greaterThan(z,vec2(0.)))&&all(lessThan(z,vec2(1.)))){ float k=mod(vI.y,12.); vec2 uv=(vec2(mod(k,4.),2.-floor(k/4.))+z)/vec2(4.,3.); zi=textureGrad(num,uv,dFdx(q.xy)/nm.z/vec2(4.,3.),dFdy(q.xy)/nm.z/vec2(4.,3.)).a*smoothstep(.15,.5,abs(vNormal.z)+abs(q.z)*20.); }
     float in3=min(min(q.x-decke.x,decke.y-q.x),q.y-unten), sa=aa*.7, saum=smoothstep(.0075-sa,.0075+sa,in3)*smoothstep(.0175+sa,.0175-sa,in3); t*=mix(1.,.80+.20*smoothstep(0.,.006,in3),tuch); vec3 zc=mix(vec3(.018,.026,.034),vec3(1.),vI.z); t=mix(t,zc,max(zi,saum*tuch*.85)); t*=.93+.10*nah*sin(q.x*1500.)*sin(q.y*1500.); c=mix(c,t,fTuch); }
-  c=mix(c,vec3(.004,.003,.004),fAuge); float g=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(g)*.55,vI.w*.62); diffuseColor.rgb=c; }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.62,fTuch),.06,fAuge);');
+  c=mix(c,vec3(.004,.003,.004),fAuge); float g=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(g)*.55,vI.w*.62); c*=1.-.48*nass*smoothstep(.10,.01,vW); diffuseColor.rgb=c; }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.62,fTuch),.30,nass*smoothstep(.10,.01,vW)),.06,fAuge);')
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif(vW<0.){ float w=-vW*3.2; vec3 k=exp(-vec3(1.15,.20,.16)*w); gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*k*1.15+vec3(.010,.135,.165)*(1.-exp(-w*.55)),nass); }');
   };
   const tiefe = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); tiefe.onBeforeCompile = (s) => { s.uniforms.stell = u.stell; s.uniforms.mass = u.mass; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HAUT}`).replace('#include <begin_vertex>', 'vec3 transformed=position*mass, hn=vec3(0.,1.,0.); haut(transformed,hn);'); };
   return { u, mat, tiefe, daten, stell, sheen: { reh: [.45, 0xffd9b8], dackel: [.28, 0xc97a4a], giraffe: [.40, 0xffe2b8] }, texturen: [stell, u.num.value], art(k) { const [a, b] = this.sheen[k.art]; mat.sheen = a; mat.sheenColor.set(b); u.mass.value = k.mass; u.art.value = { reh: 0, dackel: 1, giraffe: 2 }[k.art]; u.decke.value.fromArray(k.decke); const y = { reh: .062, dackel: .035, giraffe: .105 }[k.art], s = { reh: .150, dackel: .115, giraffe: .200 }[k.art]; u.nm.value.set((k.decke[0] + k.decke[1]) / 2, y, s); } };

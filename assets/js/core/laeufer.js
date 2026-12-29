@@ -1,30 +1,32 @@
-/* Körper, Physik und kleines neuronales Netz der Vierbeiner. Läuft im Worker (Training) und auf der Seite (Anzeige) mit demselben Code.
+/* Körper, Physik und kleines neuronales Netz der Vierbeiner. Laufen und Schwimmen. Rechnet im Worker (Training) und auf der Seite (Anzeige) mit demselben Code.
    Ebene Physik: 11 Massepunkte, 11 Stäbe, 8 Motoren. Punkte: 0 Hüfte, 1 Schulter, 2 Rücken, dann je Bein Knie und Fuss. */
 export const N = 11, STEP = 1 / 60, SUB = 8;
 /* Bauplan je Tierart: Rumpflänge, Ober- und Unterschenkel, dritter Rumpfpunkt (Schwerpunkt oben), Massen, Ruhewinkel, Motorkraft, Tempo der inneren Uhr */
 const art = (o) => { o.RA = Math.hypot(o.LB / 2 + o.RX, o.RY); o.RB = Math.hypot(o.LB / 2 - o.RX, o.RY); o.hoch = o.LO * Math.cos(o.H[0]) + o.LU * Math.cos(o.H[0] + o.K[0]); o.SL = Float64Array.from([o.LB, o.RA, o.RB, ...Array(4).fill([o.LO, o.LU]).flat()]); o.WF = Float64Array.from([1 / o.M[0], 1 / o.M[1], 1 / o.M[2], ...Array(4).fill([1 / o.M[3], 1 / o.M[4]]).flat()]); return o; };
 export const ARTEN = {
-  reh: art({ LB: .9, LO: .36, LU: .37, RX: 0, RY: .2, M: [3, 3.4, 3, .55, .35], H: [.30, .30, -.34, -.34], K: [-.62, -.62, .62, .62], kraft: 1, daempf: 1, uhr: 1, bauch: .15 }),
-  dackel: art({ LB: .84, LO: .165, LU: .175, RX: .04, RY: .1, M: [2.6, 3.2, 2.4, .28, .18], H: [.42, .42, -.40, -.40], K: [-.80, -.80, .74, .74], kraft: .46, daempf: .30, uhr: 1.35, bauch: .115 }),
-  giraffe: art({ LB: .86, LO: .56, LU: .60, RX: .20, RY: .42, M: [3.2, 3.6, 2.4, .7, .45], H: [.24, .24, -.26, -.26], K: [-.48, -.48, .48, .48], kraft: 1.75, daempf: 2.2, uhr: .80, bauch: .19 }),
+  reh: art({ LB: .9, LO: .36, LU: .37, RX: 0, RY: .2, M: [3, 3.4, 3, .55, .35], H: [.30, .30, -.34, -.34], K: [-.62, -.62, .62, .62], kraft: 1, daempf: 1, uhr: 1, bauch: .15, paddel: 95, bug: 7 }),
+  dackel: art({ LB: .84, LO: .165, LU: .175, RX: .04, RY: .1, M: [2.6, 3.2, 2.4, .28, .18], H: [.42, .42, -.40, -.40], K: [-.80, -.80, .74, .74], kraft: .46, daempf: .30, uhr: 1.35, bauch: .115, paddel: 150, bug: 5 }),
+  giraffe: art({ LB: .86, LO: .56, LU: .60, RX: .20, RY: .42, M: [3.2, 3.6, 2.4, .7, .45], H: [.24, .24, -.26, -.26], K: [-.48, -.48, .48, .48], kraft: 1.75, daempf: 2.2, uhr: .80, bauch: .19, paddel: 80, bug: 10 }),
 };
-export const BODEN = { bahn: { g: 9.81, mu: .95 }, eis: { g: 9.81, mu: .13 }, mond: { g: 1.62, mu: .8 } };
+export const BODEN = { bahn: { g: 9.81, mu: .95 }, eis: { g: 9.81, mu: .13 }, mond: { g: 1.62, mu: .8 }, wasser: { g: 9.81, mu: .3, tief: 1.7 } };
+/* Wasser: Spiegel bei y = 0, der Grund liegt tief darunter. Auftrieb trägt den Rumpf, die Beine sinken fast. Widerstand wirkt quer zum Bein viel stärker als längs: Daraus entsteht der Schub beim Paddeln. Hufe und Pfoten spreizen sich beim Zurückstossen und falten sich beim Vorholen, darum bremst der Weg nach vorn nur zu einem Fünftel. */
+const LAGE = .10;
 const DT = STEP / SUB, SA = Int8Array.from([0, 0, 1, 0, 3, 0, 5, 1, 7, 1, 9]), SB = Int8Array.from([1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 /* Netz: je eines für Vorder- und Hinterbeine, links und rechts teilen es sich. 11 Eingänge, 8 versteckte Neuronen, 2 Ausgänge */
 const EIN = 11, HID = 8, NETZ = (EIN + 1) * HID + (HID + 1) * 2; export const GENE = NETZ * 2 + 3;
 export class Tier {
   constructor(a = 'reh') { this.A = ARTEN[a]; this.x = new Float64Array(N); this.y = new Float64Array(N); this.vx = new Float64Array(N); this.vy = new Float64Array(N); this.px = new Float64Array(N); this.py = new Float64Array(N); this.kon = new Float64Array(4); this.soll = new Float64Array(8); this.h = new Float64Array(HID); this.start(); }
-  start(neig = 0) {
+  start(neig = 0, B = null) {
     const { x, y } = this, { LB, LO, LU, RX, RY, hoch, H: H0, K: K0 } = this.A, c = Math.cos(neig), s = Math.sin(neig); this.vx.fill(0); this.vy.fill(0); this.kon.fill(1); this.t = 0; this.ph = 0; this.tot = false; this.arbeit = 0; this.wipp = 0; this.liegt = 0;
     x[0] = -LB / 2 * c; y[0] = hoch - LB / 2 * s; x[1] = LB / 2 * c; y[1] = hoch + LB / 2 * s; x[2] = RX * c - RY * s; y[2] = hoch + RX * s + RY * c;
     for (let l = 0; l < 4; l++) { const r = l < 2 ? 0 : 1, a = H0[l], b = a + K0[l], k = 3 + l * 2; x[k] = x[r] + Math.sin(a) * LO; y[k] = y[r] - Math.cos(a) * LO; x[k + 1] = x[k] + Math.sin(b) * LU; y[k + 1] = y[k] - Math.cos(b) * LU; this.soll[l * 2] = H0[l]; this.soll[l * 2 + 1] = K0[l]; }
-    let m = 9; for (let l = 0; l < 4; l++) m = Math.min(m, y[4 + l * 2]); for (let i = 0; i < N; i++) y[i] -= m; return this;
+    let m = 9; for (let l = 0; l < 4; l++) m = Math.min(m, y[4 + l * 2]); if (B?.tief) m = hoch + LAGE; for (let i = 0; i < N; i++) y[i] -= m; if (B?.tief) this.kon.fill(0); return this;
   }
   get weg() { return (this.x[0] + this.x[1]) / 2; }
   get neigung() { return Math.atan2(this.y[1] - this.y[0], this.x[1] - this.x[0]); }
   /* ein Bild = 1/60 s: Netz fragen, dann acht kleine Physikschritte */
   schritt(g, B) {
-    const { x, y, vx, vy, px, py, kon, soll, h } = this, { LB, LO, LU, SL, WF, H: H0, K: K0, kraft, daempf, uhr, bauch, hoch } = this.A, KA = 95 * kraft, KB = 75 * kraft, DA = 2.6 * daempf, DB = 1.5 * daempf, MA = (this.tot ? 3 : 34) * kraft, MB = (this.tot ? 2.5 : 28) * kraft, th = this.neigung, w = ((vy[1] - vy[0]) * Math.cos(th) - (vx[1] - vx[0]) * Math.sin(th)) / LB, vor = (vx[0] + vx[1]) / 2, auf = (vy[0] + vy[1]) / 2, hoehe = ((y[0] + y[1]) / 2 / hoch - .92) * .68;
+    const { x, y, vx, vy, px, py, kon, soll, h } = this, { LB, LO, LU, SL, WF, H: H0, K: K0, kraft, daempf, uhr, bauch, hoch, paddel, bug } = this.A, tief = B.tief || 0, KA = 95 * kraft, KB = 75 * kraft, DA = 2.6 * daempf, DB = 1.5 * daempf, MA = (this.tot ? 3 : 34) * kraft, MB = (this.tot ? 2.5 : 28) * kraft, th = this.neigung, w = ((vy[1] - vy[0]) * Math.cos(th) - (vx[1] - vx[0]) * Math.sin(th)) / LB, vor = (vx[0] + vx[1]) / 2, auf = (vy[0] + vy[1]) / 2, hoehe = ((y[0] + y[1]) / 2 / hoch - (tief ? -LAGE / hoch : .92)) * .68;
     this.ph += (1.7 + 1.1 * Math.tanh(g[GENE - 3])) * uhr * 2 * Math.PI * STEP; const ver = Math.PI * (.5 + Math.tanh(g[GENE - 2])), lr = Math.PI * (1 + .5 * Math.tanh(g[GENE - 1]));
     for (let l = 0; l < 4; l++) {
       const o = l < 2 ? 0 : NETZ, r = l < 2 ? 0 : 1, k = 3 + l * 2, p = this.ph + (l & 1 ? lr : 0) + (l < 2 ? 0 : ver), a = Math.atan2(x[k] - x[r], y[r] - y[k]), b = Math.atan2(x[k + 1] - x[k], y[k] - y[k + 1]);
@@ -42,10 +44,14 @@ export class Tier {
         const fa = (t1 - t2) / LO * DT, fb = t2 / LU * DT, ft = t1 / LB * DT; // Drehmomente als Kräftepaare, Gegenmoment auf den Rumpf
         vx[k] += -ay * fa * WF[k]; vy[k] += ax * fa * WF[k]; vx[r] -= -ay * fa * WF[r]; vy[r] -= ax * fa * WF[r]; vx[f] += -by * fb * WF[f]; vy[f] += bx * fb * WF[f]; vx[k] -= -by * fb * WF[k]; vy[k] -= bx * fb * WF[k]; vx[1] -= nx * ft * WF[1]; vy[1] -= ny * ft * WF[1]; vx[0] += nx * ft * WF[0]; vy[0] += ny * ft * WF[0];
       }
+      if (tief) {
+        for (let i = 0; i < N; i++) { const q = i < 2 ? bauch : i < 3 ? .12 : .05, s = Math.min(1, (q - y[i]) / (2 * q)); if (s <= 0) continue; vy[i] += G * (i < 2 ? 1.86 : i < 3 ? 1.1 : .9) * s * DT; if (i < 3) { vx[i] /= 1 + bug * s * Math.abs(vx[i]) * WF[i] * DT; vy[i] /= 1 + bug * s * (5 * Math.abs(vy[i]) + 1.2) * WF[i] * DT; } }
+        for (let s = 3; s < 11; s++) { const a = SA[s], b = SB[s], qx = (y[a] - y[b]) / SL[s], qy = (x[b] - x[a]) / SL[s], c = paddel * SL[s] * .5 * DT * (s & 1 ? .7 : 1.3); for (const e of s & 1 ? [b] : [a, b]) { if (y[e] > 0) continue; const v = vx[e] * qx + vy[e] * qy, f = c * (v * qx < 0 ? 1 : .22) * Math.abs(v) * WF[e], d = v * f / (1 + f); vx[e] -= d * qx; vy[e] -= d * qy; } }
+      }
       for (let i = 0; i < N; i++) { px[i] = x[i]; py[i] = y[i]; x[i] += vx[i] * DT; y[i] += vy[i] * DT; }
       for (let it = 0; it < 4; it++) {
         for (let s = 0; s < 11; s++) { const a = SA[s], b = SB[s], ex = x[b] - x[a], ey = y[b] - y[a], d = Math.sqrt(ex * ex + ey * ey), c = (d - SL[s]) / (d * (WF[a] + WF[b])); x[a] += ex * c * WF[a]; y[a] += ey * c * WF[a]; x[b] -= ex * c * WF[b]; y[b] -= ey * c * WF[b]; }
-        for (let i = 0; i < N; i++) { const r = i < 2 ? bauch : i < 3 ? .04 : i & 1 ? .03 : 0; if (y[i] < r) { const t = (r - y[i]) * mu, d = x[i] - px[i]; y[i] = r; x[i] = Math.abs(d) <= t ? px[i] : x[i] - Math.sign(d) * t; if (i > 3 && !(i & 1)) kon[(i - 4) >> 1] = 1; else if (i < 3) this.liegt++; } }
+        for (let i = 0; i < N; i++) { const r = (i < 2 ? bauch : i < 3 ? .04 : i & 1 ? .03 : 0) - tief; if (y[i] < r) { const t = (r - y[i]) * mu, d = x[i] - px[i]; y[i] = r; x[i] = Math.abs(d) <= t ? px[i] : x[i] - Math.sign(d) * t; if (i > 3 && !(i & 1)) kon[(i - 4) >> 1] = 1; else if (i < 3) this.liegt++; } }
       }
       for (let i = 0; i < N; i++) { vx[i] = (x[i] - px[i]) / DT; vy[i] = (y[i] - py[i]) / DT; }
     }
@@ -55,8 +61,8 @@ export class Tier {
 }
 /* Bewertung eines Versuchs: weit kommen, aufrecht bleiben, wenig zappeln */
 export function versuch(T, g, B, dauer, stoss, neig) {
-  T.start(neig); const n = Math.round(dauer / STEP); let schief = 0, tief = 0; for (let i = 0; i < n && !T.tot; i++) { if (stoss && i === (n >> 1)) T.stoss(stoss, Math.abs(stoss) * .3); T.schritt(g, B); schief += Math.abs(T.neigung); tief += Math.max(0, .72 - (T.y[0] + T.y[1]) / 2 / T.A.hoch) * .69; }
-  T.punkte = Math.min(T.weg, dauer * 4.2) + T.t * .35 - (T.tot ? 1 : 0) - T.arbeit * .0022 / T.A.kraft - T.wipp * .0035 - schief * .012 - tief * .06; return T.punkte;
+  T.start(neig, B); const n = Math.round(dauer / STEP); let schief = 0, tief = 0; for (let i = 0; i < n && !T.tot; i++) { if (stoss && i === (n >> 1)) T.stoss(stoss, Math.abs(stoss) * .3); T.schritt(g, B); schief += Math.abs(T.neigung); if (!B.tief) tief += Math.max(0, .72 - (T.y[0] + T.y[1]) / 2 / T.A.hoch) * .69; }
+  T.punkte = Math.min(T.weg, dauer * 4.2) + T.t * .35 - (T.tot ? 1 : 0) - (T.arbeit * .0022 / T.A.kraft + T.wipp * .0035) * (B.tief ? .3 : 1) - schief * .012 - tief * .06; return T.punkte;
 }
 /* Evolutionsstrategie mit eigener Schrittweite je Gen (sep-CMA-ES) */
 export class Evolution {
