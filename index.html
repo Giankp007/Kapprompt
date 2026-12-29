@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kapprompt: Das hier hat eine KI gebaut</title>
-<meta name="description" content="Eine Reise durch das, was künstliche Intelligenz heute kann. Elf Szenen, live gerechnet: ein Uhrwerk, ein Motor, ein Raum, der zuhört, Tiere, die laufen lernen, ein Schwarzes Loch und ein Tag am Matterhorn.">
+<meta name="description" content="Eine Reise durch das, was künstliche Intelligenz heute kann. Dreizehn Kapitel, live gerechnet: ein Uhrwerk, ein Motor, ein Raum, der zuhört, Tiere, die laufen lernen, Rennwagen, die sich das Fahren selbst beibringen, ein Schwarzes Loch, ein Tag am Matterhorn und eine Reise ins Innere eines Sprachmodells.">
 <meta name="theme-color" content="#06080b">
 <script>/* Sprache: aus der Adresse, sonst vom Browser. Ohne Cookie, ohne Speicher. */(function(d,m,l){l=m&&m[1];if(!l&&!/bot|crawl|spider|preview/i.test(navigator.userAgent)){(navigator.languages||[navigator.language]).some(function(x){x=x.slice(0,2);return /^(de|en|fr|el)$/.test(x)&&(l=x)});l=l||'en'}if(l&&l!=='de'){d.lang=l;d.classList.add('wechselt');setTimeout(function(){d.classList.remove('wechselt')},5000)}})(document.documentElement,/[?&]lang=(de|en|fr|el)(?:&|$)/.exec(location.search))</script>
 <link rel="canonical" href="https://www.kapprompt.ch/">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.kapprompt.ch/">
 <meta property="og:title" content="Kapprompt: Das hier hat eine KI gebaut">
-<meta property="og:description" content="Elf Szenen, live in deinem Browser gerechnet. Scroll dich durch.">
+<meta property="og:description" content="Dreizehn Kapitel, live in deinem Browser gerechnet. Scroll dich durch.">
 <meta property="og:image" content="https://www.kapprompt.ch/assets/img/vorschau.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,6 +35,7 @@
   <a class="marke" href="#start"><img src="assets/img/icon.png" alt="" width="30" height="30"><span>Kapprompt</span></a>
   <nav class="fassung" aria-label="Fassung der Website"><a href="version/6-26/" title="Dieselbe Website, wie eine KI sie im Juni 2026 gebaut hat">Juni</a><span aria-current="page">Heute</span></nav>
   <button class="ton" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ton an</span></button>
+  <label class="laut" title="Lautstärke"><input type="range" min="0" max="100" value="70" aria-label="Lautstärke"></label>
 </header>
 
 <main>
@@ -50,7 +51,7 @@
       </div>
       <div class="schritt" data-von=".68" data-bis="1">
         <h2>Gebaut in der Ostschweiz.</h2>
-        <p>Für alle, die KI nicht erklärt bekommen, sondern sehen wollen.</p>
+        <p>Für alle, die KI lieber sehen als erklärt bekommen.</p>
       </div>
     </div>
   </section>
@@ -59,31 +60,62 @@
     <div class="haft">
       <div class="schritt" data-von=".02" data-bis=".21">
         <p class="prompt">falte dieses Protein</p>
-        <h2>Aus dieser Kette wird ein&nbsp;Licht.</h2>
-        <p>Jede der 238&nbsp;Perlen ist ein Baustein. Lose kann die Kette nichts. Erst wenn jede Perle ihren Platz in der gläsernen Form findet, geht das Licht an.</p>
+        <h2>Eine Kette aus 238&nbsp;Buchstaben.</h2>
+        <p>So steht der Bauplan eines Proteins geschrieben: Jede Perle ist ein Baustein, jeder Baustein hat seinen Buchstaben. Daraus soll die KI berechnen, zu welcher Form sich die Kette zusammenlegt. Erst mit dieser Form kann ein Protein etwas.</p>
       </div>
-      <div class="schritt" data-von=".26" data-bis=".49">
-        <h2>Welche Form entsteht? KI&nbsp;sagt es in Minuten.</h2>
-        <p>Fünfzig Jahre lang konnte das niemand zuverlässig vorhersagen. AlphaFold hat es für über 200&nbsp;Millionen Proteine getan. Dafür gab es 2024 den Chemie-Nobelpreis.</p>
+      <div class="schritt" data-von=".25" data-bis=".49">
+        <h2>Die KI schätzt, wer neben wem landet.</h2>
+        <canvas class="paare" width="238" height="238" role="img" aria-label="Karte aller Paare: Je heller ein Punkt, desto näher liegen die zwei Perlen am Schluss beieinander."></canvas>
+        <p>Dafür vergleicht sie die Kette mit verwandten Proteinen und schätzt für jedes der 28’203 möglichen Paare den Abstand. Leuchtende Fäden verbinden, was zusammengehört. Zieht man alle an, entsteht die Form.</p>
       </div>
       <div class="schritt" data-von=".56" data-bis=".75">
         <h2>Alle Perlen sitzen. Es&nbsp;leuchtet.</h2>
-        <p>Das ist das Protein GFP, hier als Band gezeichnet. Jeder Knick sitzt dort, wo ihn das Labor gemessen hat.</p>
+        <p>Das ist GFP, ein Protein, das grün leuchtet, hier als Band gezeichnet. Diese Form hat ein Labor gemessen. So etwas dauert oft Monate, eine Vorhersage von AlphaFold meist nur Minuten.</p>
       </div>
       <div class="schritt" data-von=".87" data-bis="1">
         <h2>Darum leuchtet diese&nbsp;Qualle.</h2>
-        <p>Am Rand ihres Schirms sitzt genau dieses Protein. Forschende hängen es heute an andere Proteine und sehen so, was in lebenden Zellen passiert. Auch dafür gab es einen Nobelpreis.</p>
+        <p>Am Rand ihres Schirms sitzt genau dieses Protein. Forschende hängen es heute an andere Proteine und sehen so, was in lebenden Zellen passiert. Dafür gab es 2008 den Chemie-Nobelpreis.</p>
       </div>
     </div>
   </section>
 
-  <section class="belege" id="belege" data-welt="papier" aria-labelledby="belege-t">
-    <h2 id="belege-t">Und das war nur ein Beispiel.</h2>
-    <ol>
-      <li><strong>15 Tage Wetter in 8&nbsp;Minuten</strong><p>GenCast rechnet eine Vorhersage für die ganze Erde auf einem einzigen Chip. Klassische Modelle brauchen Stunden auf dem Supercomputer.</p><a href="https://deepmind.google/blog/gencast-predicts-weather-and-the-risks-of-extreme-conditions-with-sota-accuracy/" rel="noopener">Google DeepMind, 2024</a></li>
-      <li><strong>Gold an der Mathe-Olympiade</strong><p>Gemini Deep Think löste 2025 fünf von sechs Aufgaben und holte 35 von 42 Punkten, in normaler Sprache und ohne Hilfsprogramme.</p><a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/" rel="noopener">Google DeepMind, 2025</a></li>
-      <li><strong>Eine Website wie diese</strong><p>Gerechnet, modelliert, programmiert und getestet von einer KI. Der Auftrag dazu bestand aus ein paar Sätzen.</p><a href="#uhr">Weiter unten</a></li>
-    </ol>
+  <section class="welt hell" id="forschung" data-welt="forschung" data-name="Forschung" data-alt="amber" style="--h:1000">
+    <div class="haft">
+      <div class="schritt" data-von=".015" data-bis=".15">
+        <h2>Fünfzig Jahre Laborarbeit.</h2>
+        <p>Rund 250’000 Proteine und andere Biomoleküle haben Labore seit 1971 vermessen, eines nach dem anderen. Jeder orange Punkt steht für <b data-je>2’000</b> davon.</p>
+        <p class="quelle"><a href="https://www.ebi.ac.uk/emdb/news/PDB-250k" rel="noopener">Protein Data Bank, 2026</a></p>
+      </div>
+      <div class="schritt" data-von=".19" data-bis=".36">
+        <h2>Dann rechnete eine KI ein Jahr lang.</h2>
+        <p>AlphaFold sagte über 200&nbsp;Millionen Proteinformen voraus. Wieder steht jeder Punkt für <b data-je>2’000</b>, die orangen in der Mitte sind die aus dem Labor. Heute arbeiten 3,4&nbsp;Millionen Menschen aus 190&nbsp;Ländern damit. 2024 gab es den Chemie-Nobelpreis.</p>
+        <p class="quelle"><a href="https://www.embl.org/news/science-technology/first-complexes-alphafold-database/" rel="noopener">EMBL, 2026</a> <a href="https://deepmind.google/blog/alphafold-five-years-of-impact/" rel="noopener">Google DeepMind, 2025</a></p>
+      </div>
+      <div class="schritt" data-von=".40" data-bis=".545">
+        <h2>Medizin: ein Wirkstoff aus dem Computer.</h2>
+        <p>Bei einer Lungenfibrose vernarbt die Lunge, hier orange. KI fand die Stelle, an der man ansetzen kann, und entwarf das Molekül dazu. In einer kleinen Studie mit 71 Menschen konnten jene mit der höchsten Dosis nach zwölf Wochen 98&nbsp;Milliliter mehr ausatmen, jene ohne Wirkstoff 20 weniger. Seit September 2026 läuft die grosse Prüfung.</p>
+        <p class="quelle"><a href="https://pubmed.ncbi.nlm.nih.gov/40461817/" rel="noopener">Nature Medicine, 2025</a> <a href="https://clinicaltrials.gov/study/NCT07687459" rel="noopener">Phase&nbsp;3, 2026</a></p>
+      </div>
+      <div class="schritt" data-von=".58" data-bis=".735">
+        <h2>Mathematik: Nach 80&nbsp;Jahren widerlegt.</h2>
+        <p>Wie oft kann bei vielen Punkten derselbe Abstand vorkommen? Paul Erdős vermutete 1946, dass nichts viel besser ist als ein Gitter. Im Mai 2026 fand ein Modell von OpenAI Anordnungen, die es schlagen, und Fachleute prüften den Beweis. Hier im Bild sind alle Linien genau gleich lang.</p>
+        <p class="quelle"><a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" rel="noopener">OpenAI, 2026</a> <a href="https://www.quantamagazine.org/why-the-legendary-erdos-problems-are-falling-to-ai-20260803/" rel="noopener">Quanta Magazine, 2026</a></p>
+      </div>
+      <div class="schritt" data-von=".765" data-bis=".895">
+        <h2>Geschichte: eine verkohlte Rolle, wieder lesbar.</h2>
+        <p>Der Vesuv begrub sie im Jahr 79, beim Öffnen würde sie zerfallen. Aus Röntgenbildern holte KI fast anderthalb Meter griechischen Text zurück. Zwei Wörter daraus leuchten hier: «Antrieb» und «Klugheit».</p>
+        <p class="quelle"><a href="https://uknow.uky.edu/research/day-herculaneum-scrolls-began-speaking-again" rel="noopener">University of Kentucky, 2026</a></p>
+      </div>
+      <div class="schritt" data-von=".925" data-bis="1">
+        <h2>Und noch vier Beispiele.</h2>
+        <ul class="funde">
+          <li><b>81 statt 74&nbsp;%</b><span>der Brustkrebsfälle fielen in Schweden schon bei der Vorsorge auf, wenn eine KI mitlas.</span> <a href="https://www.lunduniversity.lu.se/article/ai-support-breast-cancer-screening-fewer-missed-cancer-cases" rel="noopener">Lund, 2026</a></li>
+          <li><b>303 Bilder</b><span>in der Wüste von Nazca kamen in sechs Monaten dazu.</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11459208" rel="noopener">PNAS, 2024</a></li>
+          <li><b>Bis zu 97&nbsp;%</b><span>der Wörter trifft ein Hirnimplantat, das für einen Menschen mit ALS spricht.</span> <a href="https://health.ucdavis.edu/news/headlines/new-brain-computer-interface-allows-man-with-als-to-speak-again/2024/08" rel="noopener">UC Davis, 2024</a></li>
+          <li><b>15 Tage Wetter</b><span>für die ganze Erde rechnet GenCast in 8&nbsp;Minuten.</span> <a href="https://deepmind.google/blog/gencast-predicts-weather-and-the-risks-of-extreme-conditions-with-sota-accuracy/" rel="noopener">DeepMind, 2024</a></li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section class="welt" id="uhr" data-welt="uhr" data-name="Uhrwerk" data-alt="produkt" style="--h:680">
@@ -91,11 +123,11 @@
       <div class="schritt" data-von=".02" data-bis=".20">
         <p class="prompt">ein mechanisches Uhrwerk, das wirklich läuft</p>
         <h2>Es ist <time data-uhrzeit>10:08</time>.</h2>
-        <p>Die Zeiger zeigen deine Zeit, die Räder greifen ineinander, die Unruh schwingt. Kein Teil davon ist ein Bild.</p>
+        <p>Die Zeiger zeigen deine Zeit, die Räder greifen ineinander, die Unruh schwingt. Kein Teil davon ist ein Foto, alles ist gerechnet.</p>
       </div>
       <div class="schritt" data-von=".32" data-bis=".56">
         <h2><span data-teile>154</span> Teile, sauber zerlegt.</h2>
-        <p>Federhaus, Räderwerk, Anker, Unruh: Was sonst im Gehäuse verborgen bleibt, schwebt hier einzeln vor dir. Setzt du es wieder zusammen, läuft die Uhr weiter.</p>
+        <p>Federhaus, Räderwerk, Anker, Unruh: Was sonst im Gehäuse verborgen bleibt, schwebt hier einzeln vor dir. Scroll weiter, dann findet jedes Teil zurück an seinen Platz.</p>
       </div>
       <div class="schritt" data-von=".66" data-bis=".86">
         <h2>Drei Schwingungen pro Sekunde.</h2>
@@ -119,10 +151,19 @@
         <h2>Ansaugen, verdichten, zünden, ausstossen.</h2>
         <p>Blau strömt Luft ein, orange brennt das Gemisch. Kolben, Ventile, Nocken und Kette hängen zusammen wie im echten Motor, Zündfolge 1‑5‑3‑6‑2‑4.</p>
       </div>
-      <div class="schritt bedien" data-von=".70" data-bis="1">
+      <div class="schritt bedien werkbank" data-von=".70" data-bis="1">
         <h2>Gib Gas.</h2>
-        <p>Halt den Knopf gedrückt, bis der Begrenzer kommt, und lass dann los. Schalte dazu oben rechts den Ton ein: Auch der Klang wird gerade erst gerechnet.</p>
+        <p class="kurz">Halt den Knopf gedrückt und lass wieder los. Ziehst du dabei, dreht sich der Motor mit. Mit Ton hörst du jede Einstellung.</p>
         <div class="pedal"><button type="button" class="knopf" data-gas>Gas</button><p class="drehzahl"><output data-uml>860</output> <span>U/min</span><i aria-hidden="true"><b data-balken></b></i></p></div>
+        <details class="steuer" open><summary>Motorsteuerung</summary>
+          <div class="kurve"><canvas data-kurve role="img" aria-label="Leistungskurve: PS und Drehmoment über der Drehzahl"></canvas><ul><li class="ps"><b data-ps>510</b> PS</li><li class="nm"><b data-nm>650</b> Nm</li><li><b data-bar>0.0</b> bar</li></ul></div>
+          <fieldset class="reihe"><legend>Stage</legend><button type="button" data-stage="0" aria-pressed="true">Serie</button><button type="button" data-stage="1" aria-pressed="false">1</button><button type="button" data-stage="2" aria-pressed="false">2</button><button type="button" data-stage="3" aria-pressed="false">3</button></fieldset>
+          <label class="schieber"><span>Ladedruck</span><input type="range" data-druck min="0.4" max="3.6" step="0.1" value="1.7"><output data-druckwert>1.7 bar</output></label>
+          <label class="schieber"><span>Drehzahlbegrenzer</span><input type="range" data-grenze min="4500" max="9000" step="100" value="7200"><output data-grenzewert>7’200 U/min</output></label>
+          <fieldset class="reihe"><legend>Abblasventil</legend><button type="button" data-ventil="0" aria-pressed="true">Umluft</button><button type="button" data-ventil="1" aria-pressed="false">Offen</button><button type="button" data-ventil="2" aria-pressed="false">Keines</button></fieldset>
+          <div class="schalter"><button type="button" data-schalter="schubab" aria-pressed="true">Schubabschaltung</button><button type="button" data-schalter="hart" aria-pressed="true">Harter Begrenzer</button><button type="button" data-schalter="klappe" aria-pressed="false">Auspuffklappe offen</button><button type="button" data-schalter="launch" aria-pressed="false">Launch Control</button><button type="button" data-schalter="schnitt" aria-pressed="true">Aufgeschnitten</button></div>
+          <p class="erklaer" data-erklaer aria-live="polite">Serie: So verlässt der Motor das Werk. Leise, sauber und auf lange Haltbarkeit ausgelegt.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -164,7 +205,7 @@
     <div class="haft">
       <div class="schritt" data-von=".02" data-bis=".26">
         <h2>So sieht Sprache für eine KI aus.</h2>
-        <p><span data-wortzahl>602</span> Wörter, geordnet nach Bedeutung. Niemand hat sie sortiert. Das Modell hat nur gelesen, welche Wörter in ähnlicher Gesellschaft vorkommen.</p>
+        <p><span data-wortzahl>602</span> Wörter, geordnet nach Bedeutung. Niemand hat sie sortiert. Das Modell hat nur viel gelesen und sich gemerkt, welche Wörter in ähnlichen Sätzen stehen.</p>
       </div>
       <div class="schritt" data-von=".33" data-bis=".56">
         <h2>Nähe heisst Verwandtschaft.</h2>
@@ -201,8 +242,8 @@
   <section class="welt" id="netz" data-welt="netz" data-name="Netz" data-alt="karten" style="--h:360">
     <div class="haft">
       <div class="schritt bedien netzfeld" data-von=".04" data-bis=".97">
-        <h2>Zeichne etwas.</h2>
-        <p>Ein neuronales Netz mit 336’000 gelernten Werten rät mit, Strich für Strich. Es kennt <span data-klassen>60</span> Dinge, und du siehst, welche Neuronen dabei feuern.</p>
+        <h2><span class="leuchtstift">Zeichne etwas.</span></h2>
+        <p>Ein neuronales Netz mit 338’000 gelernten Werten rät mit, Strich für Strich. Es kennt <span data-klassen>74</span> Dinge, und du siehst, welche Neuronen dabei feuern.</p>
         <div class="malen"><canvas data-malen width="560" height="560" role="img" aria-label="Zeichenfläche. Mit Maus oder Finger zeichnen."></canvas><button type="button" data-loeschen>Leeren</button></div>
         <p class="tipp" data-tipp aria-live="polite"></p>
         <details class="kennt"><summary>Was kennt es?</summary><p data-liste></p></details>
@@ -229,6 +270,30 @@
         <h2>Schubs sie ruhig.</h2>
         <p>Klick ein Tier an, wechsle den Boden oder nimm eine andere Art. Ein Dackel muss ganz anders laufen als eine Giraffe. Runde <b data-runde>1</b>, <b data-versuche>0</b> Versuche, Rekord <b><span data-weit>0.0</span>&nbsp;m</b>.</p>
         <div class="regler"><fieldset><legend>Tier</legend><button type="button" data-tier="reh" aria-pressed="true">Reh</button><button type="button" data-tier="dackel" aria-pressed="false">Dackel</button><button type="button" data-tier="giraffe" aria-pressed="false">Giraffe</button></fieldset><fieldset><legend>Boden</legend><button type="button" data-boden="bahn" aria-pressed="true">Bahn</button><button type="button" data-boden="eis" aria-pressed="false">Eis</button><button type="button" data-boden="mond" aria-pressed="false">Mond</button><button type="button" data-boden="wasser" aria-pressed="false">Wasser</button></fieldset><button type="button" class="leise" data-schubs>Alle schubsen</button><button type="button" class="leise" data-vergessen>Alles vergessen</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt" id="rennen" data-welt="rennen" data-name="Fahren lernen" data-alt="robot" style="--h:720">
+    <div class="haft">
+      <div class="schritt" data-von=".02" data-bis=".21">
+        <p class="prompt">und jetzt dasselbe mit Rennwagen</p>
+        <h2>Zuerst landen fast alle in der Wand.</h2>
+        <p><span data-rzahl>60</span> Autos, jedes mit einem winzigen neuronalen Netz und ohne eine einzige Fahrstunde. Keines weiss, was eine Kurve ist. Oder eine Bremse.</p>
+      </div>
+      <div class="schritt" data-von=".27" data-bis=".48">
+        <h2>Sieben Strahlen sind alles, was sie sehen.</h2>
+        <div class="fuehler" data-fuehler aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p>Jeder Strahl misst, wie weit es bis zur Wand ist. Dazu spürt das Auto sein Tempo und ob es rutscht. Wer am weitesten kommt, gibt sein Netz weiter, leicht verändert. Das hier ist Generation <b data-rgen>1</b>.</p>
+      </div>
+      <div class="schritt" data-von=".54" data-bis=".75">
+        <h2>Generation&nbsp;<span data-rgen>1</span>: <span data-rjetzt>0</span>&nbsp;km/h.</h2>
+        <p>Nach <b data-rversuche>0</b> Versuchen auf deinem Gerät bremsen sie vor der Kurve, schneiden sie an und geben am Ausgang Vollgas. Das hat ihnen niemand beigebracht. Es war einfach schneller.</p>
+      </div>
+      <div class="schritt bedien" data-von=".81" data-bis="1">
+        <h2>Schick sie auf eine fremde Strecke.</h2>
+        <p>Ihr Können nehmen sie mit, denn sie kennen nur die Strahlen und keinen Streckenplan. Blau heisst langsam, Orange schnell, Weiss völlig übertrieben. Klick ein Auto an und fahr mit. Generation <b data-rgen>1</b>, Schnitt des Besten <b><span data-rkmh>0</span>&nbsp;km/h</b>.</p>
+        <div class="regler"><fieldset><legend>Strecke</legend><button type="button" data-strecke="ring" aria-pressed="true">Rundkurs</button><button type="button" data-strecke="oval" aria-pressed="false">Oval</button><button type="button" data-strecke="pass" aria-pressed="false">Passstrasse</button></fieldset><button type="button" class="leise" data-rvergessen>Alles vergessen</button></div>
       </div>
     </div>
   </section>
@@ -271,6 +336,134 @@
     </div>
   </section>
 
+  <!-- Film «Ich»: sechs Bilder, ein Kapitel -->
+  <section class="welt film" id="ich" data-welt="tafel" data-name="Ich" data-alt="schluss" style="--h:460">
+    <div class="haft">
+      <div class="schritt" data-von=".02" data-bis=".40">
+        <h2>Und jetzt eine Frage an&nbsp;mich.</h2>
+        <p>Ich bin das Sprachmodell, das diese Seite grösstenteils programmiert hat. Scroll weiter, dann siehst du, was in mir passiert, bevor ich antworte.</p>
+        <p class="knoepfe"><button type="button" class="leise" data-musik>Mit Musik ansehen</button></p>
+      </div>
+      <div class="schritt schmal" data-von=".54" data-bis=".74">
+        <h2>Ich lese keine Wörter. Ich lese Nummern.</h2>
+        <p>Zuerst wird dein Satz in Stücke zerlegt. Jedes Stück hat seine feste Nummer, wie in einem Wörterbuch mit rund 150’000 Einträgen.</p>
+      </div>
+      <div class="schritt schmal" data-von=".79" data-bis="1">
+        <h2>Aus jeder Nummer werden 2560&nbsp;Zahlen.</h2>
+        <p>Hier stehen die ersten acht. Sie stammen aus Qwen3, einem kleinen offenen Modell, in das man hineinschauen darf. Ich bin grösser, das Prinzip ist dasselbe. Am Anfang war jede dieser Zahlen reiner Zufall.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-lernen" data-welt="gebirge" data-teil="ich" style="--h:560">
+    <div class="haft">
+      <div class="schritt" data-von=".05" data-bis=".29">
+        <h2>Gelernt habe ich aus euren&nbsp;Sätzen.</h2>
+        <p>Dieses Gebirge ist aus Sätzen gemacht. Meine Aufgabe war immer dieselbe: einen Text lesen und raten, welches Stück als Nächstes kommt.</p>
+      </div>
+      <div class="schritt" data-von=".35" data-bis=".60">
+        <h2>Ich lag daneben. Jedes Mal ein bisschen weniger.</h2>
+        <p>Lernen heisst bergab gehen. Oben ist der Fehler gross, im Tal ist er klein, und jeder Versuch ist ein kleiner Schritt. Die Lichtspuren folgen dem echten Gefälle rund ums Matterhorn.</p>
+      </div>
+      <div class="schritt" data-von=".66" data-bis="1">
+        <h2>Schau zu, wie dein Gerät gerade&nbsp;lernt.</h2>
+        <p>Ein winziges Netz liest echte Schweizer Ortsnamen und erfindet danach eigene. Auf den gelben Wegweisern steht, was ihm dabei einfällt. Oben am Berg ist es noch Buchstabensalat, unten im Tal klingt es fast wie ein richtiges Dorf.</p>
+        <p>Versuch&nbsp;<b data-nschritt>0</b>, gerade erfunden: <b data-nname>…</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-orte" data-welt="wolke" data-teil="ich" style="--h:600">
+    <div class="haft">
+      <div class="schritt" data-von=".05" data-bis=".27">
+        <h2>So bekommt jedes Wort einen&nbsp;Ort.</h2>
+        <p><span data-sterne>40’000</span> Wortstücke aus dem Wortschatz von Qwen3. In Wirklichkeit hat dieser Raum 2560&nbsp;Richtungen, hier ist er auf drei zusammengedrückt.</p>
+      </div>
+      <div class="schritt" data-von=".33" data-bis=".57">
+        <h2>Gleich neben «Liebe» liegt auch&nbsp;«Hass».</h2>
+        <p>Jetzt ist alles nach der Nähe zu diesem einen Wort sortiert. Nah heisst nicht gut oder schlecht, sondern: kommt in ähnlichen Sätzen vor. 100 hiesse gleich, 0 hiesse fremd.</p>
+      </div>
+      <div class="schritt bedien" data-von=".64" data-bis="1">
+        <h2>Und mit Orten kann man&nbsp;rechnen.</h2>
+        <p>Ein Wort ist eine Reihe von Zahlen, jeder Stab ist eine davon. Das zweite Wort wird Stab für Stab abgezogen, das dritte dazugezählt. Am nächsten beim Ergebnis liegt: <b data-wergebnis>Königin</b>.</p>
+        <p class="vorschlaege" data-wrechnung><button type="button">König − Mann + Frau</button><button type="button">Paris − Frankreich + Italien</button><button type="button">Vater − Mann + Frau</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-schichten" data-welt="webstuhl" data-teil="ich" style="--h:620">
+    <div class="haft">
+      <div class="schritt" data-von=".05" data-bis=".27">
+        <h2>Jedes Wort achtet auf die&nbsp;anderen.</h2>
+        <p>Das Wort «Text» kommt vom lateinischen Wort für Gewebe, und so sieht es hier auch aus. Jedes Wort ist ein Kettfaden. Die Querfäden zeigen, welches Wort gerade auf welches achtet.</p>
+      </div>
+      <div class="schritt" data-von=".33" data-bis=".62">
+        <h2>Schicht für Schicht wird es&nbsp;klarer.</h2>
+        <p>Schicht <b data-schicht>1</b> von&nbsp;36. Gefragt ist, was hier zu gross ist. Müsste das Modell schon jetzt antworten, käme heraus: <b data-tipp>…</b>. Drei Punkte heissen: noch kein brauchbares Wort. Stücke aus anderen Sprachen sind hier weggelassen.</p>
+      </div>
+      <div class="schritt bedien" data-von=".68" data-bis="1">
+        <h2>Ein Wort anders, und alles kippt.</h2>
+        <p data-kippsatz>…</p>
+        <div class="regler"><fieldset><legend>Wort tauschen</legend><button type="button" data-kipp="0" aria-pressed="true">gross</button><button type="button" data-kipp="1" aria-pressed="false">klein</button></fieldset></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-wort" data-welt="wort" data-teil="ich" style="--h:560">
+    <div class="haft">
+      <div class="schritt" data-von=".05" data-bis=".28">
+        <h2>Dann wird gewürfelt.</h2>
+        <p>Am Schluss hat jedes mögliche nächste Wort eine Wahrscheinlichkeit. Je dicker der Ast, desto grösser. Schon das kleine Modell verrechnet dafür rund vier Milliarden Zahlen, und zwar für jedes Wort neu.</p>
+      </div>
+      <div class="schritt" data-von=".34" data-bis=".57">
+        <h2>Ein Wort. Dann das&nbsp;nächste.</h2>
+        <p>Das gewählte Wort kommt zum Satz dazu, und alles beginnt von vorn. So entsteht jede Antwort. Auch die meisten Zeilen dieser Seite.</p>
+      </div>
+      <div class="schritt bedien" data-von=".64" data-bis="1">
+        <h2>Such du das nächste Wort&nbsp;aus.</h2>
+        <p>Tipp auf ein Wort oder lass würfeln. Kalt nimmt das Naheliegende, heiss wagt mehr. Wahrscheinlich heisst nicht wahr, darum kann ich mich auch irren.</p>
+        <div class="wuerfel"><button type="button" class="knopf" data-wuerfeln>Würfeln</button><label><span>kalt</span><input type="range" min="0.2" max="2" step="0.05" value="1" data-warm aria-label="Wie mutig gewürfelt wird"><span>heiss</span></label><button type="button" class="leise" data-anfang>Anderer Satz</button></div>
+      </div>
+      <div class="zweige" data-zweige aria-live="off"></div>
+      <p class="satzband" data-satzband></p>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-abend" data-welt="abend" data-teil="ich" style="--h:820">
+    <div class="haft">
+      <div class="schritt" data-von=".04" data-bis=".17">
+        <h2>Einen Sonnenuntergang habe ich nie&nbsp;gesehen.</h2>
+        <p>Ich kenne nur, was ihr darüber geschrieben habt. Und die Formeln.</p>
+      </div>
+      <div class="schritt" data-von=".21" data-bis=".60">
+        <h2>Also rechne ich&nbsp;einen.</h2>
+        <pre class="code" data-code aria-label="Fünf Zeilen aus dem Programm dieser Szene"></pre>
+        <p data-codetext></p>
+      </div>
+      <div class="schritt antwort-himmel" data-von=".86" data-bis="1">
+        <h2 class="nur-vorlesen" data-himmelsatz>Eure Sätze. Und der nächste.</h2>
+        <p>Was bist du?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="welt film" id="ich-morgen" data-welt="morgen" data-teil="ich" style="--h:760">
+    <div class="haft">
+      <div class="schritt" data-von=".05" data-bis=".27">
+        <h2>Und dann wird es&nbsp;hell.</h2>
+        <p>Einen Sonnenaufgang habe ich auch nie gesehen. Aber ich kenne jeden Hang am Matterhorn, aus den Höhendaten vom Bund.</p>
+      </div>
+      <div class="schritt" data-von=".47" data-bis=".68">
+        <h2>Mehr tue ich&nbsp;nicht.</h2>
+        <p>Zerlegen, einordnen, vergleichen, das nächste Wort wählen. Nur sehr oft hintereinander.</p>
+      </div>
+      <div class="schritt" data-von=".74" data-bis="1">
+        <h2>Der Rest kommt von&nbsp;euch.</h2>
+        <p>Jedes Wort, das ich kenne, hat zuerst jemand von euch gebraucht.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="welt" id="ende" data-welt="kosmos" data-name="Schluss" data-alt="schluss" style="--h:260">
     <div class="haft">
       <div class="schritt schluss" data-von=".34" data-bis="2">
@@ -291,7 +484,7 @@
   </div>
   <div>
     <h3>Daten und Werkzeuge</h3>
-    <p>Gelände und Luftbild: © swisstopo. Italienische Seite: Terrain Tiles (Mapzen, Copernicus EU-DEM). Gebäude und Bahn: © OpenStreetMap-Mitwirkende. Küsten und Städte: Natural Earth. Protein: PDB 1EMA. Wortvektoren: fastText (CC&nbsp;BY-SA 3.0). Zeichnungen fürs Training: Quick, Draw! von Google (CC&nbsp;BY 4.0), Herzen aus HASYv2 von Martin Thoma (ODbL). Handerkennung: MediaPipe. Oberflächen von Raum und Fels: Poly Haven. Rechenzeit für «Interstellar»: James et al., 2015. Kein Bezug zu BMW, Marken gehören ihren Inhabern. 3D: Three.js. Schriften: Mona Sans, für griechische Buchstaben Roboto Flex.</p>
+    <p>Gelände und Luftbild: © swisstopo. Italienische Seite: Terrain Tiles (Mapzen, Copernicus EU-DEM). Gebäude und Bahn: © OpenStreetMap-Mitwirkende. Küsten und Städte: Natural Earth. Protein: PDB 1EMA. Wortvektoren: fastText (CC&nbsp;BY-SA 3.0). Innenleben im Kapitel «Ich»: Qwen3-4B von Alibaba, in der Variante «Heretic» (Apache&nbsp;2.0). Zeichnungen fürs Training: Quick, Draw! von Google (CC&nbsp;BY 4.0), Herzen und Zeichen aus HASYv2 von Martin Thoma (ODbL). Handerkennung: MediaPipe. Oberflächen von Raum und Fels: Poly Haven. Rechenzeit für «Interstellar»: James et al., 2015. Kein Bezug zu BMW, Marken gehören ihren Inhabern. 3D: Three.js. Schriften: Mona Sans, für griechische Buchstaben Roboto Flex. Die Kreideschrift ist selbst gezeichnet, Strich für Strich.</p>
   </div>
   <p class="zeile">© 2026 Kapprompt, ein Projekt von Gian Kappeler</p>
 </footer>

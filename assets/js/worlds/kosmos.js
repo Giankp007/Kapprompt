@@ -1,6 +1,7 @@
 /* 01 Gehirn aus Lichtpunkten, das zur Erde wird. 09 Die Punkte finden sich zum Zeichen. */
 import * as THREE from 'three';
 import { Welt } from '../core/welt.js';
+import { rauschbild, RAUSCHEN } from '../core/flug.js';
 import { rng, noise, smooth, lerp, clamp, mobile, pixels, damp, reduce, url, luft } from '../core/util.js';
 
 /* Hülle eines Gehirns: Richtung -> Radius, dazu Furchen */
@@ -89,7 +90,7 @@ void main(){
   vec3 cb = mix(vec3(.035,.07,.10), vec3(.55,.74,.86), pow(clamp(hv,.001,1.),2.2)*(.10+key*1.05)) + vec3(.12,.30,.42)*rim*.9; cb += vec3(2.6,.62,.16)*puls*(.35+hv)*1.5;
   float tag = smoothstep(-.12,.22, dot(en, sonne)); float ps = ea.y*(1.-tag);
   vec3 ce = mix(vec3(.02,.055,.085), vec3(.40,.56,.62), smoothstep(.3,.7,ea.x)) * (.16+tag*1.05) + vec3(2.8,1.05,.32)*ps*1.35 + vec3(.05,.2,.3)*rim*.5;
-  vec3 cz = mix(vec3(.10,.42,.85), vec3(.75,1.05,1.25), zv) * 2.6;
+  vec3 cz = mix(mix(vec3(.03,.13,.95), vec3(.10,.62,1.25), smoothstep(-1.,.8,zp.y)), vec3(.80,1.05,1.20), zv*zv*.8) * 1.55; cz += vec3(1.9,.52,.12)*smoothstep(-.45,-1.08,zp.y)*.9; cz *= 1. + 1.6*exp(-pow((zp.x*.8+zp.y*.6-(fract(t*.11)*6.-3.))*3.2,2.)); /* Morgenlicht von unten, ein Glanz läuft darüber */
   vC = mix(mix(cb*.30,ce*.21,m), cz*.34, z) * (1.+mid*1.4);
   float vor = mix(smoothstep(-.05,.30,f), smoothstep(-.02,.18,f), m); vA = mix(mix(vor,.5,mid), .85, z) * wach;
   float s = mix(.0085+hv*.0045+puls*.006, mix(.0072,.0108,ea.x)+ps*.006, m); s = mix(s,.0085,z) * (.75+rnd.z*.5);
@@ -99,7 +100,7 @@ const FRAG = 'varying vec3 vC; varying float vA; void main(){ float d = length(g
 
 export class Kosmos extends Welt {
   async init() {
-    const schluss = this.el.id === 'ende'; this.schluss = schluss; const n = mobile ? 34000 : schluss ? 60000 : 120000;
+    const schluss = this.el.id === 'ende'; this.schluss = this.film = schluss; /* Übergabe aus dem Film «Ich»: weich überblenden */ const n = mobile ? 34000 : schluss ? 60000 : 120000;
     this.shift = schluss ? 0 : .19; this.shiftY = schluss ? .12 : .17;
     this.look = { exposure: 1.05, bloom: .42, radius: .7, threshold: .85, vig: .45 };
     this.camera.fov = 30; this.camera.position.set(0, 0, 5.4); this.scene.background = new THREE.Color(0x030507);
@@ -125,6 +126,12 @@ export class Kosmos extends Welt {
     const sn = mobile ? 500 : 1400, sp = new Float32Array(sn * 3), q = rng(8); for (let i = 0; i < sn; i++) { const u = q() * 2 - 1, a = q() * 6.28, s = Math.sqrt(1 - u * u); sp.set([Math.cos(a) * s * 60, u * 60, Math.sin(a) * s * 60], i * 3); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); this.stern = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x7d97a8, size: 1.3, sizeAttenuation: false, transparent: true, opacity: .5 })); this.scene.add(this.stern);
     this.dreh = 0;
+    /* Schluss: Das Zeichen geht über dem Rand eines dunklen Planeten auf */
+    if (schluss) { this.uR = { asp: { value: 1.6 }, hor: { value: -.31 }, a: { value: 0 }, t: this.u.t, rausch: { value: rauschbild() } }; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.uR, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v; void main(){ v=position.xy; gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: `varying vec2 v; uniform float asp,hor,a,t; uniform highp sampler2D rausch; ${RAUSCHEN}
+      void main(){ vec2 q=vec2(v.x*asp,v.y-hor); float R=3.4, r=length(q+vec2(0.,R))-R, s=exp(-q.x*q.x*1.7), w=atan(q.x,q.y+.22); vec3 c=vec3(0.);
+        if(r>0.){ c=vec3(.05,.26,.95)*exp(-r*7.5)*(.16+.30*s)+vec3(1.,.40,.11)*exp(-r*17.)*s*.62+vec3(1.,.80,.55)*exp(-r*70.)*(s*1.5+.10); float st=n2(vec2(w*9.+t*.05,t*.07))*.6+n2(vec2(w*23.-t*.06,3.))*.4; c+=mix(vec3(1.,.50,.20),vec3(.20,.48,1.),smoothstep(0.,.7,r))*smoothstep(.40,.85,st)*exp(-r*2.5)*exp(-w*w*.9)*.16; }
+        else { float b=n2(q*vec2(2.2,5.)+3.)*.6+n2(q*vec2(6.,13.))*.4; c=vec3(.10,.30,.85)*exp(r*26.)*(.10+.34*s)+vec3(1.,.42,.13)*exp(r*60.)*s*.5; vec2 g=q*vec2(95.,95./(.18+abs(r)*1.4)*.35), i=floor(g); float h=h2(i); c+=vec3(1.,.58,.24)*step(.955,h)*smoothstep(.52,.70,b)*exp(-dot(fract(g)-.5,fract(g)-.5)*14.)*exp(r*2.6)*.34*(.7+.3*sin(t*2.+h*900.)); }
+        gl_FragColor=vec4(c*a,1.); }` })); m.frustumCulled = false; m.renderOrder = -5; this.scene.add(m); }
   }
   onresize(w, h) { this.hoehe = h; }
   update({ p, dt, t, pointer, stage }) {
@@ -137,7 +144,7 @@ export class Kosmos extends Welt {
     const e = smooth(.35, .8, m); this.kern.material.uniforms.a.value = e * (1 - (this.schluss ? smooth(.0, .3, p) : 0)); this.luft.material.uniforms.a.value = this.kern.material.uniforms.a.value; this.kern.visible = this.luft.visible = this.kern.material.uniforms.a.value > .02;
     const S = Math.sin, C = Math.cos, x = S(LON) * C(LAT), y = S(LAT), z = C(LON) * C(LAT), se = u.spinE.value, x1 = C(se) * x + S(se) * z, z1 = -S(se) * x + C(se) * z, ti = u.tilt.value;
     this.ort.position.set(x1, C(ti) * y - S(ti) * z1, S(ti) * y + C(ti) * z1); this.ort.material.uniforms.a.value = this.schluss ? 0 : smooth(.72, .9, p); this.ort.visible = this.ort.material.uniforms.a.value > .01;
-    if (this.schluss) { u.ende.value = smooth(.12, .82, p); const k = lerp(1, .74, u.ende.value); this.gr.scale.setScalar(k); this.gr.position.y = this.breit ? u.ende.value * .46 : 0; }
+    if (this.schluss) { u.ende.value = smooth(.12, .82, p); this.uR.a.value = smooth(.22, .78, p); this.uR.asp.value = this.camera.aspect; this.uR.hor.value = (this.breit ? -.31 : -.16) + pointer.y * .012; const k = lerp(1, .74, u.ende.value); this.gr.scale.setScalar(k); this.gr.position.y = this.breit ? u.ende.value * .46 : 0; }
     this.gr.rotation.set(-pointer.y * .10, pointer.x * .16, 0);
     const br = this.breit; const nah = this.schluss ? 6.4 : lerp(5.0, 4.55, smooth(.5, 1, p)); this.camera.position.z = br ? nah : nah * 1.62; this.camera.position.y = .02; this.camera.lookAt(0, 0, 0); this.stern.rotation.y = t * .004;
   }
