@@ -9,12 +9,12 @@ Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbin
 | Kapitel | Was man sieht | Datei |
 | --- | --- | --- |
 | Start | 120 000 Punkte werden vom Gehirn zur Erde | `worlds/kosmos.js` |
-| Protein | eine Perlenkette faltet sich zu GFP (PDB 1EMA), dazu die Karte aller 28 203 Paare; das Protein leuchtet und wird zum Lichtpunkt einer Qualle | `worlds/protein.js`, `core/qualle.js` |
+| Protein | eine Perlenkette faltet sich zu GFP (PDB 1EMA), dazu die Paarübersicht der 228 dargestellten Positionen; das Protein leuchtet und wird zum Lichtpunkt einer Qualle | `worlds/protein.js`, `core/qualle.js` |
 | Forschung | 100 000 Tintenpunkte auf Papier (Handy: 40 000) zeigen, was KI gerade in der Forschung leistet: Proteinformen, Lunge, Mathematik, verkohlte Schriftrolle, Erde | `worlds/forschung.js` |
 | Uhrwerk | automatische Uhr aus 154 Teilen mit Rotor, 21 Steinen, echten Übersetzungen und Schliffen, zeigt die echte Zeit | `worlds/uhr.js` |
 | Motor | Reihensechszylinder mit zwei Turbos im Schnitt, mit Gaspedal, Motorsteuerung (Stages, Ladedruck, Begrenzer, Abblasventil, Schubabschaltung, Launch Control), Leistungskurve und gerechnetem Klang; lässt sich auch beim Gasgeben drehen | `worlds/motor.js`, `core/auto.js`, `core/motorklang.js` |
 | Raum | Wohnzimmer, das auf Sätze und Knöpfe reagiert: Zeit, Regen, Gewitter, Schnee, Feuerfarbe, Lampen, Stoffe | `worlds/raum.js` |
-| Bilder | ein Diffusionsnetz macht aus Rauschen acht Dinge in sieben Farben, Schritt für Schritt auf der Grafikkarte; 14 der 56 Kombinationen kamen im Training nie vor | `worlds/rauschen.js` |
+| Bilder | ein mit Flow Matching trainiertes Netz macht aus Rauschen acht Dinge in sieben Farben, Schritt für Schritt auf der Grafikkarte; 14 der 56 Kombinationen kamen im Training nie vor | `worlds/rauschen.js` |
 | Figur | Kap folgt der Maus und erkennt Handzeichen über die Kamera | `worlds/figur.js` |
 | Netz | neuronales Netz erkennt 74 gezeichnete Dinge und Zeichen und zeigt seine Neuronen; danach lässt es sich mit kaum sichtbaren Änderungen täuschen | `worlds/netz.js` |
 | Laufen lernen | Reh, Dackel oder Giraffe lernen per Evolution laufen und schwimmen, Training live im Worker, Wellen auf der Grafikkarte | `worlds/lernen.js`, `core/laeufer.js`, `core/tierhaut.js`, `core/wasser.js` |
@@ -50,7 +50,7 @@ Zum Ansehen auf dem eigenen Rechner kann eine fertige Tonspur unter `assets/ton/
 
 ## Bilder aus Rauschen
 
-`worlds/rauschen.js` rechnet ein kleines Diffusionsnetz (Flow Matching) Schicht für Schicht in Texturen auf der Grafikkarte. Jeder Punkt hat drei Zahlen für den Ort und drei für die Farbe. In 28 Schritten entsteht zuerst die Form, dann die Farbe; alle Zwischenstände bleiben gespeichert, darum läuft das Bild beim Zurückscrollen wieder auseinander. Die Werte liegen in `data/rauschen.bin` (463 894 Zahlen, halbe Genauigkeit), Aufbau und Zeitpläne in `data/rauschen.json`. Trainiert wurde einmal vorab an Punktwolken der eigenen Szenen und des Matterhorns, in neunzehn Farben, von denen sieben zur Wahl stehen.
+`worlds/rauschen.js` rechnet ein kleines mit Flow Matching trainiertes Netz Schicht für Schicht in Texturen auf der Grafikkarte. Jeder Punkt hat drei Zahlen für den Ort und drei für die Farbe. In 28 Schritten entsteht zuerst die Form, dann die Farbe; alle Zwischenstände bleiben gespeichert, darum läuft das Bild beim Zurückscrollen wieder auseinander. Die Werte liegen in `data/rauschen.bin` (463 894 Zahlen, halbe Genauigkeit), Aufbau und Zeitpläne in `data/rauschen.json`. Trainiert wurde einmal vorab an Punktwolken der eigenen Szenen und des Matterhorns, in neunzehn Farben, von denen sieben zur Wahl stehen.
 
 ## KI-Schilder
 

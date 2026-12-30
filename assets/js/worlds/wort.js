@@ -338,9 +338,9 @@ export class Wort extends Welt {
   kinder() { return this.pfad[this.pfad.length - 1].kinder; }
   gewichte(k) {
     const g = k.map((x) => x.p ** (1 / this.T)),
-      a = g.reduce((x, y) => x + y, 0),
-      b = k.reduce((x, y) => x + y.p, 0);
-    return g.map((x) => x / a * b);
+      a = g.reduce((x, y) => x + y, 0);
+    // Anzeige und Los verwenden dieselbe Verteilung über die sichtbaren Optionen.
+    return g.map((x) => a ? x / a : 1 / k.length);
   }
   prozente() {
     const k = this.kinder(), w = this.gewichte(k);

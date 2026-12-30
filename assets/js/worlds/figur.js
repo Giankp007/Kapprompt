@@ -297,6 +297,7 @@ export class Figur extends Welt {
       if (this.mitte) el.style.cursor = Math.hypot(e.clientX - this.mitte[0], (e.clientY - this.mitte[1]) * .9) < this.mitte[2] && !e.target.closest('button,a') ? 'pointer' : '';
     }, { passive: true });
     new IntersectionObserver(([e]) => {
+      this.imBild = e.isIntersecting;
       clearTimeout(this.zu);
       if (!e.isIntersecting && this.strom) this.zu = setTimeout(() => this.kameraAus(), 6000);
     }).observe(el);
@@ -391,9 +392,17 @@ export class Figur extends Welt {
         },
         audio: false
       });
+      // Die Freigabe kann erst eintreffen, wenn das Kapitel schon verlassen wurde.
+      const rect = this.el.getBoundingClientRect();
+      if (this.imBild === false || document.hidden || rect.bottom <= 0 || rect.top >= innerHeight) {
+        st.getTracks().forEach((track) => track.stop());
+        this.kameraAus();
+        return;
+      }
       this.strom = st;
       v.srcObject = st;
       await v.play();
+      if (this.strom !== st) return;
       box.hidden = false;
       c.width = v.videoWidth || 640;
       c.height = v.videoHeight || 480;
@@ -418,6 +427,7 @@ export class Figur extends Welt {
       this.dunkel = 0;
       this.gesagt = false;
       const alle = (await navigator.mediaDevices.enumerateDevices()).filter((g) => g.kind === 'videoinput' && g.deviceId);
+      if (this.strom !== st) return;
       this.el.querySelector('[data-andere]').hidden = alle.length < 2;
       this.alle = alle.map((g) => g.deviceId);
     } catch (e) {

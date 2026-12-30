@@ -61,16 +61,16 @@
   <section class="welt" id="koennen" data-welt="protein" data-name="Protein" data-alt="amber" style="--h:680">
     <div class="haft">
       <details class="ki" data-von="0" data-bis="1"><summary><span>KI-Gebiet</span><b>Deep Learning</b></summary>
-        <div><h3>Was du siehst</h3><p>Die echte Kette von GFP und ihre im Labor gemessene Form. Das Zusammenlegen dazwischen ist für dich nachgestellt.</p><h3>Was daran KI ist</h3><p>AlphaFold ist Deep Learning: Ein grosses neuronales Netz hat an vermessenen Proteinen gelernt, aus Buchstaben Formen vorherzusagen. Auf dieser Seite läuft es nicht mit.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://www.nature.com/articles/s41586-021-03819-2" target="_blank" rel="noopener">Jumper et al. 2021, Nature: AlphaFold</a></li><li><a href="https://www.rcsb.org/structure/1EMA" target="_blank" rel="noopener">Protein Data Bank: 1EMA</a></li><li><a href="https://www.nobelprize.org/prizes/chemistry/2008/summary/" target="_blank" rel="noopener">Nobel Prize in Chemistry 2008</a></li></ul></div></details>
+        <div><h3>Was du siehst</h3><p>Ein vereinfachtes Modell von GFP nach der gemessenen Struktur 1EMA. Die Faltung ist nachgestellt.</p><h3>Was daran KI ist</h3><p>AlphaFold ist Deep Learning: Ein grosses neuronales Netz hat an vermessenen Proteinen gelernt, aus Buchstaben Formen vorherzusagen. Auf dieser Seite läuft es nicht mit.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://www.nature.com/articles/s41586-021-03819-2" target="_blank" rel="noopener">Jumper et al. 2021, Nature: AlphaFold</a></li><li><a href="https://www.rcsb.org/structure/1EMA" target="_blank" rel="noopener">Protein Data Bank: 1EMA</a></li><li><a href="https://www.nobelprize.org/prizes/chemistry/2008/summary/" target="_blank" rel="noopener">Nobel Prize in Chemistry 2008</a></li></ul></div></details>
       <div class="schritt" data-von=".02" data-bis=".21">
         <p class="prompt">falte dieses Protein</p>
-        <h2>Eine Kette aus 238&nbsp;Buchstaben.</h2>
-        <p>So steht der Bauplan eines Proteins geschrieben: Jede Perle ist ein Baustein, jeder Baustein hat seinen Buchstaben. Daraus soll die KI berechnen, zu welcher Form sich die Kette zusammenlegt. Erst mit dieser Form kann ein Protein etwas.</p>
+        <h2>GFP hat 238&nbsp;Bausteine.</h2>
+        <p>Jede Perle steht für eine Aminosäure, jeder Buchstabe für ihre Art. Natürliches GFP hat 238 davon. Hier siehst du 228 Positionen. Für viele Proteine ist ihre räumliche Form entscheidend.</p>
       </div>
       <div class="schritt" data-von=".25" data-bis=".49">
         <h2>Die KI schätzt, wer neben wem landet.</h2>
-        <canvas class="paare" width="238" height="238" role="img" aria-label="Karte aller Paare: Je heller ein Punkt, desto näher liegen die zwei Perlen am Schluss beieinander."></canvas>
-        <p>Dafür vergleicht sie die Kette mit verwandten Proteinen und schätzt für jedes der 28’203 möglichen Paare den Abstand. Leuchtende Fäden verbinden, was zusammengehört. Zieht man alle an, entsteht die Form.</p>
+        <canvas class="paare" width="228" height="228" role="img" aria-label="Karte aller Paare: Je heller ein Punkt, desto näher liegen die zwei Perlen am Schluss beieinander."></canvas>
+        <p>AlphaFold 2 vergleicht die Kette mit verwandten Proteinen und sagt direkt die Positionen der Atome im Raum voraus. Die leuchtenden Fäden zeigen dir, welche Bausteine sich nahekommen.</p>
       </div>
       <div class="schritt" data-von=".56" data-bis=".75">
         <h2>Alle Perlen sitzen. Es&nbsp;leuchtet.</h2>
@@ -93,8 +93,8 @@
         <p class="quelle"><a href="https://www.ebi.ac.uk/emdb/news/PDB-250k" rel="noopener">Protein Data Bank, 2026</a></p>
       </div>
       <div class="schritt" data-von=".19" data-bis=".36">
-        <h2>Dann rechnete eine KI ein Jahr lang.</h2>
-        <p>AlphaFold sagte über 200&nbsp;Millionen Proteinformen voraus. Wieder steht jeder Punkt für <b data-je>2’000</b>, die orangen in der Mitte sind die aus dem Labor. Heute arbeiten 3,4&nbsp;Millionen Menschen aus 190&nbsp;Ländern damit. 2024 gab es den Chemie-Nobelpreis.</p>
+        <h2>Ein Jahr nach dem Start der Datenbank</h2>
+        <p>DeepMind veröffentlichte die AlphaFold-Vorhersagen für über 200&nbsp;Millionen Proteine. Wieder steht jeder Punkt für <b data-je>2’000</b>, die orangen in der Mitte sind die aus dem Labor. Heute arbeiten 3,4&nbsp;Millionen Menschen aus 190&nbsp;Ländern damit. 2024 gab es den Chemie-Nobelpreis.</p>
         <p class="quelle"><a href="https://www.embl.org/news/science-technology/first-complexes-alphafold-database/" rel="noopener">EMBL, 2026</a> <a href="https://deepmind.google/blog/alphafold-five-years-of-impact/" rel="noopener">Google DeepMind, 2025</a></p>
       </div>
       <div class="schritt" data-von=".40" data-bis=".545">
@@ -118,7 +118,7 @@
           <li><b>81 statt 74&nbsp;%</b><span>der Brustkrebsfälle fielen in Schweden schon bei der Vorsorge auf, wenn eine KI mitlas.</span> <a href="https://www.lunduniversity.lu.se/article/ai-support-breast-cancer-screening-fewer-missed-cancer-cases" rel="noopener">Lund, 2026</a></li>
           <li><b>303 Bilder</b><span>in der Wüste von Nazca kamen in sechs Monaten dazu.</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11459208" rel="noopener">PNAS, 2024</a></li>
           <li><b>Bis zu 97&nbsp;%</b><span>der Wörter trifft ein Hirnimplantat, das für einen Menschen mit ALS spricht.</span> <a href="https://health.ucdavis.edu/news/headlines/new-brain-computer-interface-allows-man-with-als-to-speak-again/2024/08" rel="noopener">UC Davis, 2024</a></li>
-          <li><b>15 Tage Wetter</b><span>für die ganze Erde rechnet GenCast in 8&nbsp;Minuten.</span> <a href="https://deepmind.google/blog/gencast-predicts-weather-and-the-risks-of-extreme-conditions-with-sota-accuracy/" rel="noopener">DeepMind, 2024</a></li>
+          <li><b>15 Tage Wetter</b><span>Auf einer Google TPU v5 braucht GenCast 8 Minuten für einen einzelnen globalen Vorhersagelauf.</span> <a href="https://deepmind.google/blog/gencast-predicts-weather-and-the-risks-of-extreme-conditions-with-sota-accuracy/" rel="noopener">DeepMind, 2024</a></li>
         </ul>
       </div>
     </div>
@@ -216,7 +216,7 @@
   <section class="welt" id="rauschen" data-welt="rauschen" data-name="Bilder" data-alt="museum" style="--h:620">
     <div class="haft">
       <details class="ki" data-von="0" data-bis="1"><summary><span>KI-Gebiet</span><b>Bilder erzeugen</b></summary>
-        <div><h3>Was du siehst</h3><p>Ein kleines Netz, trainiert für diese Seite an acht Dingen in neunzehn Farben, sieben stehen zur Wahl. Die Punkte fürs Matterhorn stammen aus den Höhendaten vom Bund.</p><h3>Was daran KI ist</h3><p>Alles, was hier Form annimmt. Das Verfahren heisst Flow Matching und gehört zu den Diffusionsmodellen. Grosse Bildmodelle arbeiten nach demselben Prinzip, mit Milliarden gelernter Werte.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">Ho et al. 2020: Denoising Diffusion Probabilistic Models</a></li><li><a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener">Lipman et al. 2022: Flow Matching for Generative Modeling</a></li><li><a href="https://arxiv.org/abs/2403.03206" target="_blank" rel="noopener">Esser et al. 2024: Scaling Rectified Flow Transformers</a></li><li><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissalti3d" target="_blank" rel="noopener">swissALTI3D, swisstopo</a></li></ul></div></details>
+        <div><h3>Was du siehst</h3><p>Ein kleines Netz, trainiert für diese Seite an acht Dingen in neunzehn Farben, sieben stehen zur Wahl. Die Punkte fürs Matterhorn stammen aus den Höhendaten vom Bund.</p><h3>Was daran KI ist</h3><p>Das Netz lernt mit Flow Matching, wie aus Rauschen ein Bild entsteht. Auch grosse Bildmodelle nutzen dieses Verfahren.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">Ho et al. 2020: Denoising Diffusion Probabilistic Models</a></li><li><a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener">Lipman et al. 2022: Flow Matching for Generative Modeling</a></li><li><a href="https://arxiv.org/abs/2403.03206" target="_blank" rel="noopener">Esser et al. 2024: Scaling Rectified Flow Transformers</a></li><li><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissalti3d" target="_blank" rel="noopener">swissALTI3D, swisstopo</a></li></ul></div></details>
       <div class="schritt" data-von=".02" data-bis=".24">
         <h2>Am Anfang ist nur Rauschen.</h2>
         <p>So arbeiten KI-Modelle, die Bilder malen. Hier sind es <span data-anzahl>40’960</span> Punkte, jeder an einem zufälligen Ort und in einer zufälligen Farbe. Die Vorgabe heisst «Giraffe».</p>
@@ -302,7 +302,7 @@
   <section class="welt" id="rennen" data-welt="rennen" data-name="Fahren lernen" data-alt="robot" style="--h:720">
     <div class="haft">
       <details class="ki" data-von="0" data-bis="1"><summary><span>KI-Gebiet</span><b>Gelerntes übertragen</b></summary>
-        <div><h3>Was du siehst</h3><p>Dieselbe Methode wie bei den Tieren, aber mit Lenkrad, Pedalen und sieben Abständen zur Wand.</p><h3>Was daran KI ist</h3><p>Fahren, Bremsen und die Linie durch die Kurve sind gelernt. Auf der fremden Strecke zeigt sich, ob die Autos fahren können oder nur eine Strecke auswendig wissen. Fachleute nennen das Generalisieren.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://ai.sony/publications/outracing-champion-gran-turismo-drivers-with-deep-reinforcement-learning" target="_blank" rel="noopener">Wurman et al. 2022, Nature: Gran Turismo Sophy</a></li><li><a href="https://www.nature.com/articles/s41586-023-06419-4" target="_blank" rel="noopener">Kaufmann et al. 2023, Nature: Champion-level drone racing</a></li><li><a href="https://arxiv.org/abs/1712.06567" target="_blank" rel="noopener">Such et al. 2017: Deep Neuroevolution</a></li></ul></div></details>
+        <div><h3>Was du siehst</h3><p>Pro Generation trainieren 120 Rennwagen wie die Tiere. Du siehst 60 davon, auf dem Handy 30.</p><h3>Was daran KI ist</h3><p>Fahren, Bremsen und die Linie durch die Kurve sind gelernt. Auf der fremden Strecke zeigt sich, ob die Autos fahren können oder nur eine Strecke auswendig wissen. Fachleute nennen das Generalisieren.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://ai.sony/publications/outracing-champion-gran-turismo-drivers-with-deep-reinforcement-learning" target="_blank" rel="noopener">Wurman et al. 2022, Nature: Gran Turismo Sophy</a></li><li><a href="https://www.nature.com/articles/s41586-023-06419-4" target="_blank" rel="noopener">Kaufmann et al. 2023, Nature: Champion-level drone racing</a></li><li><a href="https://arxiv.org/abs/1712.06567" target="_blank" rel="noopener">Such et al. 2017: Deep Neuroevolution</a></li></ul></div></details>
       <div class="schritt" data-von=".02" data-bis=".21">
         <p class="prompt">und jetzt dasselbe mit Rennwagen</p>
         <h2>Zuerst landen fast alle in der Wand.</h2>
@@ -311,7 +311,7 @@
       <div class="schritt" data-von=".27" data-bis=".48">
         <h2>Sieben Strahlen sind alles, was sie sehen.</h2>
         <div class="fuehler" data-fuehler aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p>Jeder Strahl misst, wie weit es bis zur Wand ist. Dazu spürt das Auto sein Tempo und ob es rutscht. Mehr weiss es nicht, es hat keine Karte und kein Bild. Gelernt wird wie bei den Tieren. Das hier ist Generation <b data-rgen>1</b>.</p>
+        <p>Jeder Strahl misst den Abstand zur Wand. Das Auto spürt sein Tempo, wie schnell es sich dreht und wie stark es rutscht. Es hat weder Karte noch Kamerabild. Das ist Generation <b data-rgen>1</b>.</p>
       </div>
       <div class="schritt" data-von=".54" data-bis=".75">
         <h2>Generation&nbsp;<span data-rgen>1</span>: <span data-rjetzt>0</span>&nbsp;km/h.</h2>
@@ -319,7 +319,7 @@
       </div>
       <div class="schritt bedien" data-von=".81" data-bis="1">
         <h2>Schick sie auf eine fremde Strecke.</h2>
-        <p>Ihr Können nehmen sie mit, denn sie kennen nur die Strahlen und keinen Streckenplan. Blau heisst langsam, Orange schnell, Weiss völlig übertrieben. Klick ein Auto an und fahr mit. Generation <b data-rgen>1</b>, Schnitt des Besten <b><span data-rkmh>0</span>&nbsp;km/h</b>.</p>
+        <p>Ihr Können nehmen sie mit. Einen Streckenplan haben sie nie gesehen. Blau heisst langsam, Orange schnell, Weiss völlig übertrieben. Klick ein Auto an und fahr mit. Generation <b data-rgen>1</b>, Schnitt des Besten <b><span data-rkmh>0</span>&nbsp;km/h</b>.</p>
         <div class="regler"><fieldset><legend>Strecke</legend><button type="button" data-strecke="ring" aria-pressed="true">Rundkurs</button><button type="button" data-strecke="oval" aria-pressed="false">Oval</button><button type="button" data-strecke="pass" aria-pressed="false">Passstrasse</button></fieldset><button type="button" class="leise" data-rvergessen>Alles vergessen</button></div>
       </div>
     </div>
@@ -451,7 +451,7 @@
   <section class="welt film" id="ich-wort" data-welt="wort" data-teil="ich" style="--h:560">
     <div class="haft">
       <details class="ki" data-von="0" data-bis="1"><summary><span>KI-Gebiet</span><b>Text erzeugen</b></summary>
-        <div><h3>Was du siehst</h3><p>Echte Wahrscheinlichkeiten aus Qwen3, vorab ausgerechnet. Gewürfelt wird auf deinem Gerät.</p><h3>Was daran KI ist</h3><p>Der Regler für kalt und heiss heisst bei Sprachmodellen Temperatur. Weil das Modell immer etwas Wahrscheinliches wählt, klingt auch Falsches überzeugend.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">Holtzman et al. 2019: The Curious Case of Neural Text Degeneration</a></li><li><a href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">Kalai et al. 2025: Why Language Models Hallucinate</a></li></ul></div></details>
+        <div><h3>Was du siehst</h3><p>Qwen3 hat die Werte vorab berechnet. Die Prozente zeigen die Würfelchancen unter den angezeigten Optionen bei deiner Temperatur.</p><h3>Was daran KI ist</h3><p>Der Regler für kalt und heiss heisst bei Sprachmodellen Temperatur. Weil das Modell immer etwas Wahrscheinliches wählt, klingt auch Falsches überzeugend.</p><h3>Quellen</h3><ul data-eigen><li><a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">Holtzman et al. 2019: The Curious Case of Neural Text Degeneration</a></li><li><a href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">Kalai et al. 2025: Why Language Models Hallucinate</a></li></ul></div></details>
       <div class="schritt" data-von=".05" data-bis=".28">
         <h2>Dann wird gewürfelt.</h2>
         <p>Am Schluss hat jedes mögliche nächste Wort eine Wahrscheinlichkeit. Je dicker der Ast, desto grösser. Schon das kleine Modell verrechnet dafür rund vier Milliarden Zahlen, und zwar für jedes Wort neu.</p>

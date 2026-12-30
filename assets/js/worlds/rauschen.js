@@ -1,4 +1,4 @@
-/* Bilder aus Rauschen: ein kleines Diffusionsnetz (Flow Matching), das hier auf der Grafikkarte rechnet.
+/* Bilder aus Rauschen: ein kleines mit Flow Matching trainiertes Netz, das hier auf der Grafikkarte rechnet.
    Jeder Punkt hat Ort und Farbe. Das Netz schätzt für jeden Punkt die Richtung zum Bild, 28 Schritte lang.
    Jeder Zwischenstand bleibt gespeichert, darum kann man mit dem Scrollen vor und zurück. */
 import * as THREE from 'three';
