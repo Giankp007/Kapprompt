@@ -1,5 +1,5 @@
 /* Kapprompt: Einstieg. Verbindet Seite, Bühne und Welten. */
-import { hoehe, taktBei, TAKT, ENDE } from './core/schnitt.js';
+import { hoehe, taktBei, ENDE } from './core/schnitt.js';
 import { t, zahl, ORT } from './core/sprache.js';
 import { Buehne } from './core/buehne.js';
 import { smooth, clamp, reduce, mobile, params } from './core/util.js';
@@ -53,45 +53,40 @@ function leiste(info) {
   const vh = innerHeight, r = papier.getBoundingClientRect(), k = r.top < vh * .38 && r.bottom > vh * .3, u = fuss.getBoundingClientRect().top < vh - 30, d = r.top < vh * .72 && r.bottom > vh * .72;
   if (k + u * 2 + d * 4 !== hell) { hell = k + u * 2 + d * 4; kopf.classList.toggle('hell', k); nav.classList.toggle('hell', d); nav.classList.toggle('weg', u); nav.inert = u; }
 }
-/* «Mit Musik ansehen»: Der Film «Ich» läuft nach der Uhr der Musik (core/schnitt.js), jede eigene Bewegung hält ihn an */
+/* «Automatisch scrollen mit Musik»: Das Kapitel «Ich» rollt nach der Uhr der Musik (core/schnitt.js) von selbst weiter, jede eigene Bewegung hält es an */
 const GRIFF = [['ich-schichten', .82, '[data-kipp="1"]'], ['ich-wort', .72, '[data-wuerfeln]'], ['ich-wort', .84, '[data-wuerfeln]']];
 const film = { an: false, J: null, soll: 0 }, hinweis = Object.assign(document.createElement('p'), { className: 'filmhinweis' }); hinweis.setAttribute('role', 'status'); document.body.append(hinweis);
-const steuer = document.createElement('div'); steuer.className = 'filmsteuer'; steuer.setAttribute('role', 'group'); steuer.setAttribute('aria-label', t('Film steuern')); steuer.inert = true;
-steuer.innerHTML = `<button type="button" data-spiel aria-label="${t('Film abspielen')}"><i aria-hidden="true"></i></button><span><time data-jetzt>0:00</time> / <time data-ganz></time></span><input type="range" min="0" max="1000" value="0" aria-label="${t('Stelle im Film')}">`; document.body.append(steuer);
-const [taste, jetzt, zug] = ['[data-spiel]', '[data-jetzt]', 'input'].map((q) => $(q, steuer)), uhr = (J) => { const s = Math.max(0, Math.round(J * TAKT)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; }; $('[data-ganz]', steuer).textContent = uhr(ENDE);
+/* Kleine Taste unten rechts: läuft es, ist sie nur ein Stopp-Zeichen, steht es, heisst sie «Weiter» */
+const taste = document.createElement('button'); taste.type = 'button'; taste.className = 'autolauf'; taste.innerHTML = '<i aria-hidden="true"></i><span></span>'; taste.inert = true; document.body.append(taste);
 const anfang = (items) => { const i = items.find((q) => q.el.id === 'ich'); return i.top + scrollY; };
 /* J: Takt, bei dem es losgeht. Ohne Angabe von vorn */
 async function filmStart(J = null) {
   if (reduce) { if (!ton.an) ton.schalten(); return; } if (film.an) return; Object.assign(film, { an: true, kennt: true, ab: J, von: J === null ? scrollY : anfang(stage.items), soll: scrollY, getan: new Set() }); knopf(); navigator.wakeLock?.request('screen').then((w) => (film.an ? (film.wach = w) : w.release())).catch(() => {});
-  if (!film.gesagt) { film.gesagt = true; hinweis.textContent = t('Klick ins Bild hält den Film an, nochmal klicken spielt weiter.'); hinweis.classList.add('da'); setTimeout(() => hinweis.classList.remove('da'), 5200); }
+  if (!film.gesagt) { film.gesagt = true; hinweis.textContent = t('Klick ins Bild hält an, nochmal klicken scrollt weiter.'); hinweis.classList.add('da'); setTimeout(() => hinweis.classList.remove('da'), 5200); }
   await ton.filmAn(J); if (!film.an) return ton.filmAus(); stage.nachUhr = true;
 }
 function filmStopp() { if (!film.an) return; film.an = false; film.halt = performance.now(); stage.nachUhr = false; ton.filmAus(); film.wach?.release(); film.wach = null; hinweis.classList.remove('da'); knopf(); }
 /* Weiter: genau dort, wo angehalten wurde. Wer inzwischen gescrollt hat, startet an der neuen Stelle */
 function filmWeiter() { const J = film.J !== null && Math.abs(scrollY - film.soll) < 6 ? film.J : taktBei(scrollY, stage.items, anfang(stage.items)); filmStart(J >= ENDE - .3 ? 0 : Math.max(0, J)); }
-function knopf() { taste.classList.toggle('an', film.an); taste.setAttribute('aria-label', t(film.an ? 'Film anhalten' : 'Film abspielen')); }
-function zeige(J) { film.J = J; const s = uhr(J); if (jetzt.textContent !== s) jetzt.textContent = s; if (!film.zieht) { zug.value = J / ENDE * 1000; zug.style.setProperty('--v', (J / ENDE * 100).toFixed(2) + '%'); } }
+function knopf() { taste.classList.toggle('laeuft', film.an); taste.lastElementChild.textContent = t(film.an ? 'Stopp' : 'Weiter'); }
 const stelle = (items, y) => { const i = items.find((q) => q.top + scrollY <= y + innerHeight * .5 && q.top + scrollY + q.h > y + innerHeight * .5); return i && [i.el.id, clamp((y - i.top - scrollY) / Math.max(1, i.h - innerHeight))]; };
 function filmLauf(items) {
-  /* Leiste nur im Film zeigen */
-  const a = items.find((q) => q.el.id === 'ich'), z = items.find((q) => q.el.id === 'ende'), da = !reduce && a.top < innerHeight * .35 && z.top > -innerHeight * .5; if (da !== film.da) { film.da = da; steuer.classList.toggle('da', da); steuer.inert = !da; }
-  if (!film.an) { if (da && !film.zieht && Math.abs(scrollY - film.soll) > 5) { film.soll = scrollY; zeige(Math.max(0, taktBei(scrollY, items, anfang(items)))); } return; }
+  /* Taste erst zeigen, wenn es einmal von selbst gelaufen ist, und nur in diesem Kapitel */
+  const a = items.find((q) => q.el.id === 'ich'), z = items.find((q) => q.el.id === 'ende'), da = !!film.kennt && a.top < innerHeight * .35 && z.top > -innerHeight * .5; if (da !== film.da) { film.da = da; taste.classList.toggle('da', da); taste.inert = !da; }
+  if (!film.an) return;
   if (ton.takt === null) return; if (Math.abs(scrollY - film.soll) > 60 || !ton.an) return filmStopp(); // jemand zieht am Rollbalken
-  const J = Math.max(ton.takt, film.ab ?? -1), y = hoehe(J, items, film.von); if (y === null) return filmStopp(); scrollTo({ top: y, behavior: 'instant' }); film.soll = scrollY; zeige(Math.max(0, J)); const v = hoehe(J + .075, items, film.von); ton.vor = v === null ? null : stelle(items, v); // die Musik weiss eine Fünftelsekunde früher, was kommt
+  const J = Math.max(ton.takt, film.ab ?? -1), y = hoehe(J, items, film.von); if (y === null) return filmStopp(); scrollTo({ top: y, behavior: 'instant' }); film.soll = scrollY; film.J = Math.max(0, J); const v = hoehe(J + .075, items, film.von); ton.vor = v === null ? null : stelle(items, v); // die Musik weiss eine Fünftelsekunde früher, was kommt
   const n = stelle(items, y); GRIFF.forEach(([w, p, k], j) => { if (n && w === n[0] && n[1] > p && n[1] < p + .1 && !film.getan.has(j)) { film.getan.add(j); $(k, $('#' + w))?.click(); } });
 }
 document.addEventListener('visibilitychange', () => { if (film.an) document.hidden ? ton.ctx?.suspend() : ton.ctx?.resume(); });
-const FREI = '[data-musik],.laut,.filmsteuer', GRIFFE = 'a,button,input,select,label,summary,details,output,form,canvas:not(#buehne),.kopf,.kapitel,.fuss';
+const FREI = '[data-musik],.laut,.autolauf', GRIFFE = 'a,button,input,select,label,summary,details,output,form,canvas:not(#buehne),.kopf,.kapitel,.fuss';
 $('[data-musik]')?.addEventListener('click', () => filmStart()); taste.addEventListener('click', () => (film.an ? filmStopp() : filmWeiter()));
 for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, (x) => { if (x.target.closest?.(FREI) || (e === 'keydown' && /^(Shift|Control|Alt|Meta|Tab|Audio|Media| )/.test(x.key))) return; filmStopp(); }, { passive: true });
 /* Klick ins Bild: Das Drücken hält an, ein neuer Klick spielt weiter. Leertaste wie bei jedem Video */
 addEventListener('click', (e) => { if (!film.da || !film.kennt || film.an || !e.isTrusted || performance.now() - (film.halt || 0) < 450 || e.target.closest(GRIFFE)) return; filmWeiter(); });
 addEventListener('keydown', (e) => { if (e.key !== ' ' || !film.da || !film.kennt || e.target.closest('a,button,input,select,textarea,summary')) return; e.preventDefault(); film.an ? filmStopp() : filmWeiter(); });
-/* Zeitleiste: beim Ziehen zeigt das Bild die Stelle, danach läuft es dort weiter */
-zug.addEventListener('input', () => { if (!film.zieht) { film.zieht = true; film.lief = film.an; filmStopp(); } const J = zug.value / 1000 * ENDE; scrollTo({ top: hoehe(Math.min(J, ENDE - .002), stage.items, anfang(stage.items)), behavior: 'instant' }); film.soll = scrollY; zug.style.setProperty('--v', zug.value / 10 + '%'); zeige(J); });
-zug.addEventListener('change', () => { film.zieht = false; if (film.lief) { film.lief = false; filmStart(Math.min(film.J, ENDE - .3)); } });
-/* Nur auf dem eigenen Rechner: Musikfassungen vergleichen */
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const w = document.createElement('select'); w.setAttribute('aria-label', 'Musik'); w.innerHTML = '<option value="film-rund">Aufnahme, entschärft</option><option value="film">Aufnahme, Original</option><option value="eigen">Eigenes Stück</option>'; steuer.append(w); w.addEventListener('change', async () => { const lief = film.an; filmStopp(); if (!ton.ctx) ton.bau(); await ton.spur.fertig; await ton.spur.nimm(w.value); if (lief) filmWeiter(); }); }
+/* Nur auf dem eigenen Rechner: andere Musikfassung über die Adresse, ?musik=eigen oder ?musik=film */
+{ const w = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('musik'); if (['eigen', 'film'].includes(w)) addEventListener('pointerdown', async () => { if (!ton.ctx) ton.bau(); ton.spur.wahl = w; await ton.spur.nimm(w); }, { once: true, capture: true }); }
 
 function seite(items, dt) { items.forEach((i, k) => { if (i.vis) texte(i.raw, k, k ? smooth(innerHeight * .55, 0, i.top) : 1, i.el.id === 'ende' ? 0 : smooth(innerHeight, innerHeight * .74, i.top + i.h)); }); leiste(items); ton.schritt(items, dt); filmLauf(items); }
 

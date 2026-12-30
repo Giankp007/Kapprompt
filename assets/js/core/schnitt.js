@@ -1,4 +1,4 @@
-/* Schnittplan für «Mit Musik ansehen»: Der Film läuft nach der Uhr der Musik, nicht nach dem Rollbalken.
+/* Schnittplan für «Automatisch scrollen mit Musik»: Der Film läuft nach der Uhr der Musik, nicht nach dem Rollbalken.
    Gezählt wird in Takten zu 2.909 Sekunden (165 Schläge pro Minute, Schlagzeug im halben Tempo). Zwischen den Punkten wird weich verbunden:
    Wo Text steht, kriecht das Bild, dazwischen reisst es weiter, und die grossen Stellen fallen auf die Einschläge bei Takt 26, 42, 46 und 50. */
 export const TAKT = 60 / 82.5 * 4;
@@ -8,7 +8,7 @@ const PUNKTE = [
   [14.2, 'ich-orte', 0], [14.4, 'ich-orte', .06], [16.15, 'ich-orte', .26], [16.5, 'ich-orte', .345], [18.55, 'ich-orte', .56], [18.95, 'ich-orte', .655], [20.75, 'ich-orte', .985],
   [21.2, 'ich-schichten', 0], [21.4, 'ich-schichten', .06], [23.2, 'ich-schichten', .26], [23.5, 'ich-schichten', .34], [25.55, 'ich-schichten', .61], [25.85, 'ich-schichten', .645], [26.1, 'ich-schichten', .70], [27.1, 'ich-schichten', .83], [27.75, 'ich-schichten', .985],
   [28.2, 'ich-wort', 0], [28.4, 'ich-wort', .06], [30.35, 'ich-wort', .27], [30.7, 'ich-wort', .35], [32.3, 'ich-wort', .56], [32.65, 'ich-wort', .67], [33.75, 'ich-wort', .985],
-  [34.2, 'ich-abend', 0], [34.45, 'ich-abend', .05], [35.65, 'ich-abend', .165], [35.95, 'ich-abend', .225], [37.6, 'ich-abend', .287], [38.4, 'ich-abend', .355], [39.55, 'ich-abend', .423], [40.4, 'ich-abend', .491], [41.72, 'ich-abend', .508],
+  [34.2, 'ich-abend', 0], [34.45, 'ich-abend', .05], [35.65, 'ich-abend', .165], [35.95, 'ich-abend', .225], [37.25, 'ich-abend', .290], [38.5, 'ich-abend', .358], [39.75, 'ich-abend', .426], [41, 'ich-abend', .494], [41.72, 'ich-abend', .508],
   [42.05, 'ich-abend', .53], [43.1, 'ich-abend', .61], [44.5, 'ich-abend', .70], [45.4, 'ich-abend', .775], [46.05, 'ich-abend', .87], [46.6, 'ich-abend', .97], [47.2, 'ich-abend', 1],
   [47.6, 'ich-morgen', .03], [47.8, 'ich-morgen', .065], [49.25, 'ich-morgen', .25], [49.6, 'ich-morgen', .305], [49.92, 'ich-morgen', .35], [50.15, 'ich-morgen', .385], [50.75, 'ich-morgen', .48], [51.95, 'ich-morgen', .665], [52.3, 'ich-morgen', .755], [53.7, 'ich-morgen', .97],
   [54.3, 'ende', .02], [55.1, 'ende', .36], [57.6, 'ende', .80],

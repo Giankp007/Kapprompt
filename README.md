@@ -26,7 +26,7 @@ Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbin
 
 ## Der Film «Ich»
 
-Sieben Abschnitte, die in der Leiste als ein Kapitel zählen (`data-teil="ich"`). Welten mit `film = true` blenden weich ineinander über. «Mit Musik ansehen» lässt den Film von selbst laufen. Klick ins Bild, Leertaste oder Knopf halten ihn an und spielen an derselben Stelle weiter, der Regler springt an jede Stelle, eigenes Scrollen hält ihn ebenfalls an. Er folgt dabei der Uhr der Musik: `core/schnitt.js` legt für jeden Takt fest, welche Stelle zu sehen ist (54 Takte zu 2.909 Sekunden, rund 2:40 Minuten), und bei jedem Bassschlag zuckt das Bild kurz mit.
+Sieben Abschnitte, die in der Leiste als ein Kapitel zählen (`data-teil="ich"`). Welten mit `film = true` blenden weich ineinander über. «Automatisch scrollen mit Musik» lässt das Kapitel von selbst weiterrollen. Klick ins Bild, Leertaste oder die kleine Taste unten rechts halten es an, «Weiter» macht an derselben Stelle weiter. Eigenes Scrollen hält es ebenfalls an. Das Scrollen folgt der Uhr der Musik: `core/schnitt.js` legt für jeden Takt fest, welche Stelle zu sehen ist (54 Takte zu 2.909 Sekunden, rund 2:40 Minuten), und bei jedem Bassschlag zuckt das Bild kurz mit.
 
 | Bild | Was man sieht | Datei |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Die Zahlen stammen aus Qwen3-4B (Variante «Heretic», Apache-2.0) und wurden ei
 
 Die Musik ist ein eigenes Stück für Synthesizer und entsteht live in `core/partitur.js`: Das Scrollen wählt die Stelle, der Takt läuft von selbst. Auf der veröffentlichten Seite gibt es keine Audiodateien.
 
-Zum Ansehen auf dem eigenen Rechner kann eine fertige Tonspur unter `assets/ton/film.mp3` liegen. `core/tonspur.js` lädt sie nur auf localhost, und `.gitignore` hält sie aus dem Repo heraus.
+Zum Ansehen auf dem eigenen Rechner kann eine fertige Tonspur unter `assets/ton/` liegen (`film-rund.mp3` entschärft, `film.mp3` Original). `core/tonspur.js` lädt sie nur auf localhost, und `.gitignore` hält sie aus dem Repo heraus. Das eigene Stück hört man dort mit `?musik=eigen`.
 
 ## Fahren lernen
 
