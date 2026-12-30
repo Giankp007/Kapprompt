@@ -42,27 +42,134 @@ void main(){
 
 export class Loch extends Welt {
   async init() {
-    this.eigen = true; this.shift = .13; this.shiftY = .16; this.look = { exposure: 1.05, bloom: .62, radius: .85, threshold: .9, vig: .35, ca: .003, grain: .04, sat: 1.05 }; this.camera.fov = 38; this.camera.near = .01; this.camera.far = 200; const R = this.stage.renderer;
-    const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fs = (u, f, d) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, defines: d || {}, depthTest: false, depthWrite: false }); this.quad = new FullScreenQuad();
-    const W = mobile ? 2048 : 4096; this.sky = new THREE.WebGLRenderTarget(W, W / 2, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.sky.texture.wrapS = THREE.RepeatWrapping; this.sky.texture.anisotropy = 4;
-    this.mH = fs({}, HIMMEL); this.u = { iv: { value: new THREE.Matrix4() }, ip: { value: new THREE.Matrix4() }, ro: { value: new THREE.Vector3() }, t: { value: 0 }, blende: { value: 1 }, heiss: { value: 1 }, sky: { value: this.sky.texture }, jit: { value: new THREE.Vector2() } }; this.mL = fs(this.u, LOCH, { SCHR: mobile ? 130 : 230 });
-    const rt = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); this.rt = rt(); this.v0 = rt(); this.v1 = rt(); this.mB = fs({ a: { value: null } }, 'varying vec2 vUv; uniform sampler2D a; void main(){ gl_FragColor=texture2D(a,vUv); }'); this.mV = fs({ a: { value: this.rt.texture }, b: { value: null }, k: { value: 1 } }, 'varying vec2 vUv; uniform sampler2D a,b; uniform float k; void main(){ gl_FragColor=mix(texture2D(b,vUv),texture2D(a,vUv),k); }'); this.alt = new THREE.Vector3(); this.bild = 0;
-    const vs = new THREE.Scene(); for (const m of [this.mH, this.mL, this.mB, this.mV]) { const q = new THREE.Mesh(this.quad._mesh.geometry, m); q.frustumCulled = false; vs.add(q); } await this.stage.vor(vs, this.camera);
-    this.fps = this.el.querySelector('[data-fps]'); this.dehn = this.el.querySelectorAll('[data-dehnung]'); this.takt = []; this.V = new THREE.Vector3(); this.neu = true;
+    this.eigen = true;
+    this.shift = .13;
+    this.shiftY = .16;
+    this.look = { exposure: 1.05, bloom: .62, radius: .85, threshold: .9, vig: .35, ca: .003, grain: .04, sat: 1.05 };
+    this.camera.fov = 38;
+    this.camera.near = .01;
+    this.camera.far = 200;
+    const R = this.stage.renderer;
+    const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+      fs = (u, f, d) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, defines: d || {}, depthTest: false, depthWrite: false });
+    this.quad = new FullScreenQuad();
+    const W = mobile ? 2048 : 4096;
+    this.sky = new THREE.WebGLRenderTarget(W, W / 2, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    this.sky.texture.wrapS = THREE.RepeatWrapping;
+    this.sky.texture.anisotropy = 4;
+    this.mH = fs({}, HIMMEL);
+    this.u = {
+      iv: { value: new THREE.Matrix4() },
+      ip: { value: new THREE.Matrix4() },
+      ro: { value: new THREE.Vector3() },
+      t: { value: 0 },
+      blende: { value: 1 },
+      heiss: { value: 1 },
+      sky: { value: this.sky.texture },
+      jit: { value: new THREE.Vector2() }
+    };
+    this.mL = fs(this.u, LOCH, { SCHR: mobile ? 130 : 230 });
+    const rt = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.rt = rt();
+    this.v0 = rt();
+    this.v1 = rt();
+    this.mB = fs({ a: { value: null } }, 'varying vec2 vUv; uniform sampler2D a; void main(){ gl_FragColor=texture2D(a,vUv); }');
+    this.mV = fs({ a: { value: this.rt.texture }, b: { value: null }, k: { value: 1 } }, 'varying vec2 vUv; uniform sampler2D a,b; uniform float k; void main(){ gl_FragColor=mix(texture2D(b,vUv),texture2D(a,vUv),k); }');
+    this.alt = new THREE.Vector3();
+    this.bild = 0;
+    const vs = new THREE.Scene();
+    for (const m of [this.mH, this.mL, this.mB, this.mV]) {
+      const q = new THREE.Mesh(this.quad._mesh.geometry, m);
+      q.frustumCulled = false;
+      vs.add(q);
+    }
+    await this.stage.vor(vs, this.camera);
+    this.fps = this.el.querySelector('[data-fps]');
+    this.dehn = this.el.querySelectorAll('[data-dehnung]');
+    this.takt = [];
+    this.V = new THREE.Vector3();
+    this.neu = true;
   }
-  resize(w, h, s) { super.resize(w, h); const k = mobile ? .5 : .62; for (const r of [this.rt, this.v0, this.v1]) r.setSize(Math.max(2, Math.round(w * s * k)), Math.max(2, Math.round(h * s * k))); this.bild = 0; }
+  resize(w, h, s) {
+    super.resize(w, h);
+    const k = mobile ? .5 : .62;
+    for (const r of [this.rt, this.v0, this.v1]) r.setSize(Math.max(2, Math.round(w * s * k)), Math.max(2, Math.round(h * s * k)));
+    this.bild = 0;
+  }
   update({ p, dt, t, pointer }) {
     const K = [[0, 30, .30, .5], [.14, 25, .16, .2], [.34, 18, .075, -.25], [.52, 13.5, .40, -.7], [.66, 9.5, .16, -1.15], [.78, 6.2, .13, -1.55], [.85, 2.5, .22, -1.95], [.91, 1.14, .30, -2.15], [.955, 1.012, .31, -2.2], [1, 1.0002, .31, -2.25]];
-    let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], f = clamp((p - a[0]) / (b[0] - a[0])), k = p > .8 ? f : f * f * (3 - 2 * f), r = 1 + Math.exp(lerp(Math.log(a[1] - 1), Math.log(b[1] - 1), k)), el = lerp(a[2], b[2], k) - pointer.y * .16, az = lerp(a[3], b[3], k) + pointer.x * .34 + t * .008; this.r = r;
-    const C = this.camera, e = clamp(el, -.9, 1.3); C.position.set(Math.sin(az) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(az) * Math.cos(e) * r); C.up.set(Math.sin(-.14) * Math.cos(az), Math.cos(.14), Math.sin(.14) * Math.sin(az)).normalize(); const zur = smooth(.815, .895, p); C.fov = (this.breit ? 38 : 54) + smooth(6, 1.4, r) * 30; C.lookAt(0, 0, 0); C.rotateY(zur * Math.PI + (zur > .5 ? pointer.x * .5 : 0)); /* letzter Blick zurück */ C.updateProjectionMatrix(); C.updateMatrixWorld();
-    const u = this.u; u.t.value = t; u.iv.value.copy(C.matrixWorld); u.ip.value.copy(C.projectionMatrixInverse); u.ro.value.copy(C.position); u.heiss.value = lerp(1.0, .55, smooth(8, 3, r)); this.look.bloom = lerp(.62, .34, smooth(9, 3, r));
-    if (this.dehn) { const m = 60 / Math.sqrt(1 - 1 / r), h = Math.floor(m / 60), mi = Math.floor(m % 60), s = h >= 48 ? ue('{0} Tage', zahl(Math.floor(h / 24))) : ue('{0} h {1} min', h, String(mi).padStart(2, '0')); if (s !== this.ld) { this.ld = s; this.dehn.forEach((x) => (x.textContent = s)); } }
-    if (this.fps && !reduce) { const n = performance.now(); this.takt.push(n); while (this.takt.length > 90) this.takt.shift(); if (n - (this.lf || 0) > 500 && this.takt.length > 20) { this.lf = n; this.fps.textContent = Math.round((this.takt.length - 1) / (n - this.takt[0]) * 1000); } }
+    let i = 0;
+    while (i < K.length - 2 && p > K[i + 1][0]) i++;
+    const a = K[i],
+      b = K[i + 1],
+      f = clamp((p - a[0]) / (b[0] - a[0])),
+      k = p > .8 ? f : f * f * (3 - 2 * f),
+      r = 1 + Math.exp(lerp(Math.log(a[1] - 1), Math.log(b[1] - 1), k)),
+      el = lerp(a[2], b[2], k) - pointer.y * .16,
+      az = lerp(a[3], b[3], k) + pointer.x * .34 + t * .008;
+    this.r = r;
+    const C = this.camera, e = clamp(el, -.9, 1.3);
+    C.position.set(Math.sin(az) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(az) * Math.cos(e) * r);
+    C.up.set(Math.sin(-.14) * Math.cos(az), Math.cos(.14), Math.sin(.14) * Math.sin(az)).normalize();
+    const zur = smooth(.815, .895, p);
+    C.fov = (this.breit ? 38 : 54) + smooth(6, 1.4, r) * 30;
+    C.lookAt(0, 0, 0);
+    C.rotateY(zur * Math.PI + (zur > .5 ? pointer.x * .5 : 0));
+ /* letzter Blick zurück */ C.updateProjectionMatrix();
+    C.updateMatrixWorld();
+    const u = this.u;
+    u.t.value = t;
+    u.iv.value.copy(C.matrixWorld);
+    u.ip.value.copy(C.projectionMatrixInverse);
+    u.ro.value.copy(C.position);
+    u.heiss.value = lerp(1.0, .55, smooth(8, 3, r));
+    this.look.bloom = lerp(.62, .34, smooth(9, 3, r));
+    if (this.dehn) {
+      const m = 60 / Math.sqrt(1 - 1 / r),
+        h = Math.floor(m / 60),
+        mi = Math.floor(m % 60),
+        s = h >= 48 ? ue('{0} Tage', zahl(Math.floor(h / 24))) : ue('{0} h {1} min', h, String(mi).padStart(2, '0'));
+      if (s !== this.ld) {
+        this.ld = s;
+        this.dehn.forEach((x) => (x.textContent = s));
+      }
+    }
+    if (this.fps && !reduce) {
+      const n = performance.now();
+      this.takt.push(n);
+      while (this.takt.length > 90) this.takt.shift();
+      if (n - (this.lf || 0) > 500 && this.takt.length > 20) {
+        this.lf = n;
+        this.fps.textContent = Math.round((this.takt.length - 1) / (n - this.takt[0]) * 1000);
+      }
+    }
   }
   render(R, ziel) {
-    if (this.neu) { this.neu = false; this.quad.material = this.mH; R.setRenderTarget(this.sky); this.quad.render(R); }
-    const C = this.camera, wg = C.position.distanceTo(this.alt) / this.r + Math.abs(C.quaternion.x - (this.qx || 0)) + Math.abs(C.quaternion.y - (this.qy || 0)); this.alt.copy(C.position); this.qx = C.quaternion.x; this.qy = C.quaternion.y; const n = this.bild++ % 8, j = this.u.jit.value; j.set((((n * 5) % 8) / 8 - .4375) * 2 / this.rt.width, (((n * 3) % 8) / 8 - .4375) * 2 / this.rt.height);
-    this.quad.material = this.mL; R.setRenderTarget(this.rt); this.quad.render(R); // mehrere Bilder mitteln: glättet den feinen Photonenring
-    [this.v0, this.v1] = [this.v1, this.v0]; this.mV.uniforms.b.value = this.v0.texture; this.mV.uniforms.k.value = this.bild < 2 ? 1 : clamp(.16 + wg * 90, .16, 1); this.quad.material = this.mV; R.setRenderTarget(this.v1); this.quad.render(R); this.mB.uniforms.a.value = this.v1.texture; this.quad.material = this.mB; R.setRenderTarget(ziel); this.quad.render(R);
+    if (this.neu) {
+      this.neu = false;
+      this.quad.material = this.mH;
+      R.setRenderTarget(this.sky);
+      this.quad.render(R);
+    }
+    const C = this.camera,
+      wg = C.position.distanceTo(this.alt) / this.r + Math.abs(C.quaternion.x - (this.qx || 0)) + Math.abs(C.quaternion.y - (this.qy || 0));
+    this.alt.copy(C.position);
+    this.qx = C.quaternion.x;
+    this.qy = C.quaternion.y;
+    const n = this.bild++ % 8, j = this.u.jit.value;
+    j.set((((n * 5) % 8) / 8 - .4375) * 2 / this.rt.width, (((n * 3) % 8) / 8 - .4375) * 2 / this.rt.height);
+    this.quad.material = this.mL;
+    R.setRenderTarget(this.rt);
+    this.quad.render(R); // mehrere Bilder mitteln: glättet den feinen Photonenring
+    [this.v0, this.v1] = [this.v1, this.v0];
+    this.mV.uniforms.b.value = this.v0.texture;
+    this.mV.uniforms.k.value = this.bild < 2 ? 1 : clamp(.16 + wg * 90, .16, 1);
+    this.quad.material = this.mV;
+    R.setRenderTarget(this.v1);
+    this.quad.render(R);
+    this.mB.uniforms.a.value = this.v1.texture;
+    this.quad.material = this.mB;
+    R.setRenderTarget(ziel);
+    this.quad.render(R);
   }
 }

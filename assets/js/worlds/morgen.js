@@ -8,7 +8,9 @@ import { VS, HIMMEL, tageslicht } from './abend.js';
 import { clamp, lerp, smooth, mobile, reduce, luft } from '../core/util.js';
 
 const ROSA = new THREE.Vector3(1.12, .90, 1.0), NEBEL = .13, G = [-1.646, .518], SONNE = 31.9 * Math.PI / 180; // Nebelgrenze, Gipfel, Himmelsrichtung der Wintersonne am Morgen
-const WIND = new THREE.Vector3(.45, .07, -.89).normalize(), HANG = [G[0] + 1.0, G[1] - .12, 3.0], BANK = [G[0] + Math.cos(224 * Math.PI / 180) * 4.75, G[1] + Math.sin(224 * Math.PI / 180) * 4.75]; // Wind am Gipfel; Feld, in dem die Lawinen laufen: Mitte und Kantenlänge
+const WIND = new THREE.Vector3(.45, .07, -.89).normalize(),
+  HANG = [G[0] + 1.0, G[1] - .12, 3.0],
+  BANK = [G[0] + Math.cos(224 * Math.PI / 180) * 4.75, G[1] + Math.sin(224 * Math.PI / 180) * 4.75]; // Wind am Gipfel; Feld, in dem die Lawinen laufen: Mitte und Kantenlänge
 const BILD = /* glsl */`
 varying vec3 vR; uniform sampler2D sky, rausch, fels, bahn; uniform highp sampler2D gW, gG, ob; uniform vec3 ro, licht, sonne, wl, wind, fG, hang; uniform vec4 law; uniform float hell, nacht, t, zieh, px, blitz, tag, spar;
 ${RAUSCHEN}
@@ -66,41 +68,267 @@ const SCHLAG = 'float schlag(float t, vec4 a){ float g=smoothstep(.35,.62,.5+.5*
 
 export class Morgen extends Welt {
   async init() {
-    this.film = true; this.zug = 0; this.look = { exposure: 1, bloom: .42, radius: .9, threshold: .85, vig: .32, ca: .0015, grain: .04, sat: 1.12 }; const S = this.scene, C = this.camera; C.fov = 40; C.near = .1; C.far = 900; S.background = null;
-    const [[hW], [W], [Gi, gh, gS], ob, fels] = await Promise.all([hoehen(), weit(), gipfel(), deckel(), textur('alps-fels.webp')]); fels.wrapS = fels.wrapT = THREE.RepeatWrapping; fels.generateMipmaps = true; fels.minFilter = THREE.LinearMipmapLinearFilter; fels.anisotropy = 4; const fG = this.fG = new THREE.Vector3(4748 / 1000 - 8.192, 6412 / 1000 - 8.192, 4.096);
-    this.h = (x, z) => { const u = (x - fG.x) / 4.096, v = (z - fG.y) / 4.096; return (u > .03 && u < .97 && v > .03 && v < .97 ? gh[((v * gS) | 0) * gS + ((u * gS) | 0)] / 1000 : hW(clamp(x, -8, 8), clamp(z, -8, 8))) - 3; };
-    this.rt = new THREE.WebGLRenderTarget(mobile ? 96 : 160, mobile ? 64 : 112, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.mH = new THREE.ShaderMaterial({ uniforms: { licht: { value: new THREE.Vector3(0, .1, -1) } }, vertexShader: VS, fragmentShader: HIMMEL, depthTest: false, depthWrite: false }); this.elAlt = 99;
-    this.u = { spar: this.stage.uSpar, sky: { value: this.rt.texture }, rausch: { value: rauschbild() }, fels: { value: fels }, bahn: { value: await this.bahnen() }, gW: { value: W }, gG: { value: Gi }, ob: { value: ob }, fG: { value: fG }, hang: { value: new THREE.Vector3(...HANG) }, law: { value: new THREE.Vector4() }, wind: { value: WIND }, px: { value: .001 }, blitz: { value: 0 }, tag: { value: 0 }, ro: { value: new THREE.Vector3() }, licht: { value: new THREE.Vector3() }, sonne: { value: new THREE.Vector3() }, wl: { value: new THREE.Vector3() }, hell: { value: 1 }, nacht: { value: 1 }, t: { value: 0 }, zieh: { value: 0 } };
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec3 vR; void main(){ vec4 v=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(v.xyz/v.w); gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: BILD })); q.frustumCulled = false; q.renderOrder = -5; S.add(q); this.au = new THREE.Vector3(); this.bl = new THREE.Vector3(); this.alt = new THREE.Vector3(); this.weg = new THREE.Vector3(); this.tempo = 0;
-    this.vo = schwarm(mobile ? 9 : 18, 'uniform vec3 mitte; ' + DOHLE, SCHLAG, { spann: 1.5, saat: 9 }); this.mitte = this.vo.userData.u.mitte = { value: new THREE.Vector3(0, 0, -90) }; this.vo.renderOrder = 4; S.add(this.vo);
-    this.kr = kristalle(mobile ? 260 : 620, 46, { saat: 8, dicke: .9 }); this.kr.renderOrder = 5; S.add(this.kr); this.fov = 40;
+    this.film = true;
+    this.zug = 0;
+    this.look = { exposure: 1, bloom: .42, radius: .9, threshold: .85, vig: .32, ca: .0015, grain: .04, sat: 1.12 };
+    const S = this.scene, C = this.camera;
+    C.fov = 40;
+    C.near = .1;
+    C.far = 900;
+    S.background = null;
+    const [[hW], [W], [Gi, gh, gS], ob, fels] = await Promise.all([hoehen(), weit(), gipfel(), deckel(), textur('alps-fels.webp')]);
+    fels.wrapS = fels.wrapT = THREE.RepeatWrapping;
+    fels.generateMipmaps = true;
+    fels.minFilter = THREE.LinearMipmapLinearFilter;
+    fels.anisotropy = 4;
+    const fG = this.fG = new THREE.Vector3(4748 / 1000 - 8.192, 6412 / 1000 - 8.192, 4.096);
+    this.h = (x, z) => {
+      const u = (x - fG.x) / 4.096, v = (z - fG.y) / 4.096;
+      return (u > .03 && u < .97 && v > .03 && v < .97 ? gh[((v * gS) | 0) * gS + ((u * gS) | 0)] / 1000 : hW(clamp(x, -8, 8), clamp(z, -8, 8))) - 3;
+    };
+    this.rt = new THREE.WebGLRenderTarget(mobile ? 96 : 160, mobile ? 64 : 112, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.mH = new THREE.ShaderMaterial({
+      uniforms: { licht: { value: new THREE.Vector3(0, .1, -1) } },
+      vertexShader: VS,
+      fragmentShader: HIMMEL,
+      depthTest: false,
+      depthWrite: false
+    });
+    this.elAlt = 99;
+    this.u = {
+      spar: this.stage.uSpar,
+      sky: { value: this.rt.texture },
+      rausch: { value: rauschbild() },
+      fels: { value: fels },
+      bahn: { value: await this.bahnen() },
+      gW: { value: W },
+      gG: { value: Gi },
+      ob: { value: ob },
+      fG: { value: fG },
+      hang: { value: new THREE.Vector3(...HANG) },
+      law: { value: new THREE.Vector4() },
+      wind: { value: WIND },
+      px: { value: .001 },
+      blitz: { value: 0 },
+      tag: { value: 0 },
+      ro: { value: new THREE.Vector3() },
+      licht: { value: new THREE.Vector3() },
+      sonne: { value: new THREE.Vector3() },
+      wl: { value: new THREE.Vector3() },
+      hell: { value: 1 },
+      nacht: { value: 1 },
+      t: { value: 0 },
+      zieh: { value: 0 }
+    };
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: this.u,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'varying vec3 vR; void main(){ vec4 v=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(v.xyz/v.w); gl_Position=vec4(position.xy,1.,1.); }',
+      fragmentShader: BILD
+    }));
+    q.frustumCulled = false;
+    q.renderOrder = -5;
+    S.add(q);
+    this.au = new THREE.Vector3();
+    this.bl = new THREE.Vector3();
+    this.alt = new THREE.Vector3();
+    this.weg = new THREE.Vector3();
+    this.tempo = 0;
+    this.vo = schwarm(mobile ? 9 : 18, 'uniform vec3 mitte; ' + DOHLE, SCHLAG, { spann: 1.5, saat: 9 });
+    this.mitte = this.vo.userData.u.mitte = { value: new THREE.Vector3(0, 0, -90) };
+    this.vo.renderOrder = 4;
+    S.add(this.vo);
+    this.kr = kristalle(mobile ? 260 : 620, 46, { saat: 8, dicke: .9 });
+    this.kr.renderOrder = 5;
+    S.add(this.kr);
+    this.fov = 40;
   }
   /* Zwei Lawinenbahnen: der steilsten Falllinie nach, dann für jeden Punkt im Feld Weglänge und Abstand zur Bahn */
   async bahnen() {
-    const N = mobile ? 128 : 256, D = new Uint16Array(N * N * 4), F = THREE.DataUtils.toHalfFloat, L = [[.20, -.12], [.52, -.30]].map(([dx, dz]) => { let x = G[0] + dx, z = G[1] + dz, vx = 0, vz = 0, s = 0; const l = [[x, z, 0]]; for (let i = 0; i < 420 && s < 1.9; i++) { const e = .03, gx = (this.h(x + e, z) - this.h(x - e, z)) / (2 * e), gz = (this.h(x, z + e) - this.h(x, z - e)) / (2 * e); vx = vx * .86 - gx * .14; vz = vz * .86 - gz * .14; const v = Math.hypot(vx, vz) || 1; x += vx / v * .008; z += vz / v * .008; s += .008; if (i % 6 === 5) l.push([x, z, s]); } return l; }); this.spur = L;
-    for (let j = 0; j < N; j++) { await luft(); for (let i = 0; i < N; i++) { const x = HANG[0] + ((i + .5) / N - .5) * HANG[2], z = HANG[1] + ((j + .5) / N - .5) * HANG[2]; L.forEach((l, k) => { let b = 9, s = 9; for (let a = 1; a < l.length; a++) { const [x0, z0, s0] = l[a - 1], [x1, z1, s1] = l[a], ex = x1 - x0, ez = z1 - z0, f = clamp(((x - x0) * ex + (z - z0) * ez) / (ex * ex + ez * ez)), d = Math.hypot(x - x0 - ex * f, z - z0 - ez * f); if (d < b) { b = d; s = lerp(s0, s1, f); } } const o = (j * N + i) * 4 + k * 2; D[o] = F(s); D[o + 1] = F(b); }); } }
-    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+    const N = mobile ? 128 : 256,
+      D = new Uint16Array(N * N * 4),
+      F = THREE.DataUtils.toHalfFloat,
+      L = [[.20, -.12], [.52, -.30]].map(([dx, dz]) => {
+        let x = G[0] + dx, z = G[1] + dz, vx = 0, vz = 0, s = 0;
+        const l = [[x, z, 0]];
+        for (let i = 0; i < 420 && s < 1.9; i++) {
+          const e = .03,
+            gx = (this.h(x + e, z) - this.h(x - e, z)) / (2 * e),
+            gz = (this.h(x, z + e) - this.h(x, z - e)) / (2 * e);
+          vx = vx * .86 - gx * .14;
+          vz = vz * .86 - gz * .14;
+          const v = Math.hypot(vx, vz) || 1;
+          x += vx / v * .008;
+          z += vz / v * .008;
+          s += .008;
+          if (i % 6 === 5) l.push([x, z, s]);
+        }
+        return l;
+      });
+    this.spur = L;
+    for (let j = 0; j < N; j++) {
+      await luft();
+      for (let i = 0; i < N; i++) {
+        const x = HANG[0] + ((i + .5) / N - .5) * HANG[2], z = HANG[1] + ((j + .5) / N - .5) * HANG[2];
+        L.forEach((l, k) => {
+          let b = 9, s = 9;
+          for (let a = 1; a < l.length; a++) {
+            const [x0, z0, s0] = l[a - 1],
+              [x1, z1, s1] = l[a],
+              ex = x1 - x0,
+              ez = z1 - z0,
+              f = clamp(((x - x0) * ex + (z - z0) * ez) / (ex * ex + ez * ez)),
+              d = Math.hypot(x - x0 - ex * f, z - z0 - ez * f);
+            if (d < b) {
+              b = d;
+              s = lerp(s0, s1, f);
+            }
+          }
+          const o = (j * N + i) * 4 + k * 2;
+          D[o] = F(s);
+          D[o + 1] = F(b);
+        });
+      }
+    }
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
+    t.minFilter = t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    return t;
   }
-  resize(w, h, s) { super.resize(w, h, s); this.fov = this.breit ? 40 : 58; this.hoehePx = h * (s || 1); }
+  resize(w, h, s) {
+    super.resize(w, h, s);
+    this.fov = this.breit ? 40 : 58;
+    this.hoehePx = h * (s || 1);
+  }
   update({ p, dt, t, pointer, stage, vis }) {
-    const u = this.u, C = this.camera, br = this.breit, z = reduce ? 4 : t, K = (l) => { let i = 0; while (i < l.length - 2 && p > l[i + 1][0]) i++; const f = clamp((p - l[i][0]) / (l[i + 1][0] - l[i][0])); return l[i].slice(1).map((v, k) => lerp(v, l[i + 1][k + 1], f)); };
+    const u = this.u,
+      C = this.camera,
+      br = this.breit,
+      z = reduce ? 4 : t,
+      K = (l) => {
+        let i = 0;
+        while (i < l.length - 2 && p > l[i + 1][0]) i++;
+        const f = clamp((p - l[i][0]) / (l[i + 1][0] - l[i][0]));
+        return l[i].slice(1).map((v, k) => lerp(v, l[i + 1][k + 1], f));
+      };
     /* Sonne: steigt hinter den Walliser Alpen auf und erwischt zuerst die Spitze */
-    const [el] = K([[0, -11], [.14, -6.5], [.30, -1], [.40, 3.4], [.52, 4.4], [.86, 5.8], [1, 6.6]]), er = el * Math.PI / 180; u.licht.value.set(Math.cos(SONNE) * Math.cos(er), Math.sin(er), Math.sin(SONNE) * Math.cos(er)); if (Math.abs(el - this.elAlt) > .02) { this.elAlt = el; this.mH.uniforms.licht.value.set(0, Math.sin(er), -Math.cos(er)); stage.blit(this.mH, this.rt); }
-    const T = tageslicht(el - 1.6); u.sonne.value.set(...T.sonne).multiplyScalar(11 * smooth(-1.6, 1.2, el)); u.wl.value.set(...tageslicht(el - 2.6).wolke).multiplyScalar(lerp(3.3, 2.05, smooth(.40, .80, p)) * smooth(-4, 3, el)); u.hell.value = tageslicht(el).hell * (1 + .5 * smooth(.42, .70, p)); u.wl.value.multiply(ROSA); u.nacht.value = 1 - smooth(.10, .30, p); u.tag.value = smooth(1, 5, el); u.t.value = z; u.zieh.value = z * .030;
+    const [el] = K([[0, -11], [.14, -6.5], [.30, -1], [.40, 3.4], [.52, 4.4], [.86, 5.8], [1, 6.6]]),
+      er = el * Math.PI / 180;
+    u.licht.value.set(Math.cos(SONNE) * Math.cos(er), Math.sin(er), Math.sin(SONNE) * Math.cos(er));
+    if (Math.abs(el - this.elAlt) > .02) {
+      this.elAlt = el;
+      this.mH.uniforms.licht.value.set(0, Math.sin(er), -Math.cos(er));
+      stage.blit(this.mH, this.rt);
+    }
+    const T = tageslicht(el - 1.6);
+    u.sonne.value.set(...T.sonne).multiplyScalar(11 * smooth(-1.6, 1.2, el));
+    u.wl.value.set(...tageslicht(el - 2.6).wolke).multiplyScalar(lerp(3.3, 2.05, smooth(.40, .80, p)) * smooth(-4, 3, el));
+    u.hell.value = tageslicht(el).hell * (1 + .5 * smooth(.42, .70, p));
+    u.wl.value.multiply(ROSA);
+    u.nacht.value = 1 - smooth(.10, .30, p);
+    u.tag.value = smooth(1, 5, el);
+    u.t.value = z;
+    u.zieh.value = z * .030;
     /* Flug: tief über den Nebel, knapp über einen Grat, durch die Wolke hindurch, dann im Steilflug an der Nordwand vorbei und hinaus */
-    const W = [[0, 226, 9.6, .52, .1, .60], [.12, 226, 8.0, .44, .1, .56], [.20, 226, 6.7, .72, .2, .56], [.265, 225, 5.5, .40, .25, .62], [.315, 223, 4.8, .27, .3, .72], [.37, 220, 4.0, .70, .42, .84], [.46, 232, 2.9, 1.0, .10, .98], [.56, 258, 2.25, 1.20, 0, 1.0], [.66, 292, 1.62, 1.40, -.1, 1.12], [.76, 318, 1.85, 1.62, -.15, 1.06], [.88, 336, 3.0, 1.44, -.45, .90], [1, 350, 5.2, 1.26, -.7, .80]], i0 = (() => { let i = 0; while (i < W.length - 2 && p > W[i + 1][0]) i++; return i; })(), f = clamp((p - W[i0][0]) / (W[i0 + 1][0] - W[i0][0]));
-    const cr = (k) => { const w = (j) => W[clamp(j, 0, W.length - 1)], a = w(i0 - 1), b = w(i0), c = w(i0 + 1), d = w(i0 + 2), h = c[0] - b[0], m0 = i0 ? (c[k] - a[k]) / (c[0] - a[0]) * h : c[k] - b[k], m1 = d !== c ? (d[k] - b[k]) / (d[0] - b[0]) * h : c[k] - b[k], f2 = f * f, f3 = f2 * f; return (2 * f3 - 3 * f2 + 1) * b[k] + (f3 - 2 * f2 + f) * m0 + (3 * f2 - 2 * f3) * c[k] + (f3 - f2) * m1; };
-    const ruht = reduce ? 0 : 1, ph = (cr(1) + Math.sin(t * .085) * 2.4 * ruht * smooth(.36, .5, p)) * Math.PI / 180, r = cr(2) * (br ? 1 : 1.18), x = G[0] + Math.cos(ph) * r, zz = G[1] + Math.sin(ph) * r; let y = cr(3); y = Math.max(y, this.h(x, zz) + .09); const seit = cr(4) * (br ? 1 : .2) + (br ? .42 * Math.min(1, r / 3.4) : 0), qx = -Math.sin(ph), qz = Math.cos(ph), auf = p > .5 && !reduce ? 1 - vis : 0;
-    const A = new THREE.Vector3(x, y + auf * auf * 1.2, zz), B = new THREE.Vector3(G[0] - qx * seit, cr(5) - (br ? 0 : .10) + auf * auf * 9, G[1] - qz * seit), k = !this.erst || reduce ? 1 : 1 - Math.exp(-6 * dt); if (!this.erst) this.alt.copy(A); this.erst = true; this.au.lerp(A, k); this.bl.lerp(B, k);
-    const v = this.au.clone().sub(this.alt), tp = v.length() / Math.max(dt, .004); this.alt.copy(this.au); this.tempo += (Math.min(tp, 2.5) - this.tempo) * (1 - Math.exp(-5 * dt)); const wol = smooth(.27, .315, p) * smooth(.385, .345, p), ru = ruht * (.0006 + Math.min(.004, this.tempo * .0022) + wol * .0035);
-    C.position.set(0, 0, 0); u.ro.value.copy(this.au); u.ro.value.x += Math.sin(t * .21) * .012 * ruht; u.ro.value.y += Math.sin(t * .33) * .008 * ruht + pointer.y * .05; const b = this.bl.clone().sub(this.au); b.x += -qx * pointer.x * .12; b.z += -qz * pointer.x * .12; C.up.set(0, 1, 0); C.lookAt(b); const roll = reduce ? 0 : (smooth(.38, .50, p) - smooth(.70, .88, p)) * .10 - (smooth(.14, .20, p) - smooth(.22, .29, p)) * .09; C.rotateZ(roll + Math.sin(t * .27) * .008 * ruht); C.rotateX((Math.sin(t * 17.3) + Math.sin(t * 29.1) * .6) * ru); C.rotateY((Math.sin(t * 19.7 + 2) + Math.sin(t * 31.3) * .6) * ru);
-    const F = this.fov + (reduce ? 0 : Math.min(15, this.tempo * 9)); if (Math.abs(F - C.fov) > .02) { C.fov = F; C.updateProjectionMatrix(); } u.px.value = 2 * Math.tan(C.fov * Math.PI / 360) / (this.hoehePx || 900);
+    const W = [[0, 226, 9.6, .52, .1, .60], [.12, 226, 8.0, .44, .1, .56], [.20, 226, 6.7, .72, .2, .56], [.265, 225, 5.5, .40, .25, .62], [.315, 223, 4.8, .27, .3, .72], [.37, 220, 4.0, .70, .42, .84], [.46, 232, 2.9, 1.0, .10, .98], [.56, 258, 2.25, 1.20, 0, 1.0], [.66, 292, 1.62, 1.40, -.1, 1.12], [.76, 318, 1.85, 1.62, -.15, 1.06], [.88, 336, 3.0, 1.44, -.45, .90], [1, 350, 5.2, 1.26, -.7, .80]],
+      i0 = (() => {
+        let i = 0;
+        while (i < W.length - 2 && p > W[i + 1][0]) i++;
+        return i;
+      })(),
+      f = clamp((p - W[i0][0]) / (W[i0 + 1][0] - W[i0][0]));
+    const cr = (k) => {
+      const w = (j) => W[clamp(j, 0, W.length - 1)],
+        a = w(i0 - 1),
+        b = w(i0),
+        c = w(i0 + 1),
+        d = w(i0 + 2),
+        h = c[0] - b[0],
+        m0 = i0 ? (c[k] - a[k]) / (c[0] - a[0]) * h : c[k] - b[k],
+        m1 = d !== c ? (d[k] - b[k]) / (d[0] - b[0]) * h : c[k] - b[k],
+        f2 = f * f,
+        f3 = f2 * f;
+      return (2 * f3 - 3 * f2 + 1) * b[k] + (f3 - 2 * f2 + f) * m0 + (3 * f2 - 2 * f3) * c[k] + (f3 - f2) * m1;
+    };
+    const ruht = reduce ? 0 : 1,
+      ph = (cr(1) + Math.sin(t * .085) * 2.4 * ruht * smooth(.36, .5, p)) * Math.PI / 180,
+      r = cr(2) * (br ? 1 : 1.18),
+      x = G[0] + Math.cos(ph) * r,
+      zz = G[1] + Math.sin(ph) * r;
+    let y = cr(3);
+    y = Math.max(y, this.h(x, zz) + .09);
+    const seit = cr(4) * (br ? 1 : .2) + (br ? .42 * Math.min(1, r / 3.4) : 0),
+      qx = -Math.sin(ph),
+      qz = Math.cos(ph),
+      auf = p > .5 && !reduce ? 1 - vis : 0;
+    const A = new THREE.Vector3(x, y + auf * auf * 1.2, zz),
+      B = new THREE.Vector3(G[0] - qx * seit, cr(5) - (br ? 0 : .10) + auf * auf * 9, G[1] - qz * seit),
+      k = !this.erst || reduce ? 1 : 1 - Math.exp(-6 * dt);
+    if (!this.erst) this.alt.copy(A);
+    this.erst = true;
+    this.au.lerp(A, k);
+    this.bl.lerp(B, k);
+    const v = this.au.clone().sub(this.alt), tp = v.length() / Math.max(dt, .004);
+    this.alt.copy(this.au);
+    this.tempo += (Math.min(tp, 2.5) - this.tempo) * (1 - Math.exp(-5 * dt));
+    const wol = smooth(.27, .315, p) * smooth(.385, .345, p),
+      ru = ruht * (.0006 + Math.min(.004, this.tempo * .0022) + wol * .0035);
+    C.position.set(0, 0, 0);
+    u.ro.value.copy(this.au);
+    u.ro.value.x += Math.sin(t * .21) * .012 * ruht;
+    u.ro.value.y += Math.sin(t * .33) * .008 * ruht + pointer.y * .05;
+    const b = this.bl.clone().sub(this.au);
+    b.x += -qx * pointer.x * .12;
+    b.z += -qz * pointer.x * .12;
+    C.up.set(0, 1, 0);
+    C.lookAt(b);
+    const roll = reduce ? 0 : (smooth(.38, .50, p) - smooth(.70, .88, p)) * .10 - (smooth(.14, .20, p) - smooth(.22, .29, p)) * .09;
+    C.rotateZ(roll + Math.sin(t * .27) * .008 * ruht);
+    C.rotateX((Math.sin(t * 17.3) + Math.sin(t * 29.1) * .6) * ru);
+    C.rotateY((Math.sin(t * 19.7 + 2) + Math.sin(t * 31.3) * .6) * ru);
+    const F = this.fov + (reduce ? 0 : Math.min(15, this.tempo * 9));
+    if (Math.abs(F - C.fov) > .02) {
+      C.fov = F;
+      C.updateProjectionMatrix();
+    }
+    u.px.value = 2 * Math.tan(C.fov * Math.PI / 360) / (this.hoehePx || 900);
     /* Lawinen: abwechselnd auf zwei Bahnen, ab dem Moment, in dem die Wand Licht hat */
-    const la = (vs, d) => { const s = (z + vs) % d, da = smooth(.40, .46, p); return [Math.min(1.75, Math.pow(s / 8.5, 1.25) * 1.5), da * smooth(0, .8, s) * smooth(17, 9, s)]; }; const [a0, a1] = reduce ? [.9, smooth(.40, .46, p)] : la(13, 21), [b0, b1] = reduce ? [0, 0] : la(2.5, 21); u.law.value.set(a0, a1, b0, b1);
+    const la = (vs, d) => {
+      const s = (z + vs) % d, da = smooth(.40, .46, p);
+      return [Math.min(1.75, Math.pow(s / 8.5, 1.25) * 1.5), da * smooth(0, .8, s) * smooth(17, 9, s)];
+    };
+    const [a0, a1] = reduce ? [.9, smooth(.40, .46, p)] : la(13, 21), [b0, b1] = reduce ? [0, 0] : la(2.5, 21);
+    u.law.value.set(a0, a1, b0, b1);
     /* Steht die Sonne frei? Dann blendet sie */
-    let frei = el > -.4 ? 1 : 0; if (frei) for (let d = .1; d < 9 && frei > 0; d += Math.max(.03, d * .04)) { const X = u.ro.value, h = X.y + u.licht.value.y * d - this.h(X.x + u.licht.value.x * d, X.z + u.licht.value.z * d); frei = Math.min(frei, clamp(.5 + h / d * 160)); } u.blitz.value += (frei * smooth(-.4, 1.5, el) - u.blitz.value) * (1 - Math.exp(-9 * dt));
+    let frei = el > -.4 ? 1 : 0;
+    if (frei) for (let d = .1; d < 9 && frei > 0; d += Math.max(.03, d * .04)) {
+      const X = u.ro.value,
+        h = X.y + u.licht.value.y * d - this.h(X.x + u.licht.value.x * d, X.z + u.licht.value.z * d);
+      frei = Math.min(frei, clamp(.5 + h / d * 160));
+    }
+    u.blitz.value += (frei * smooth(-.4, 1.5, el) - u.blitz.value) * (1 - Math.exp(-9 * dt));
     /* Dohlen und Schneekristalle */
-    const vu = this.vo.userData.u, ri = new THREE.Vector3(br ? 16 : 3, br ? 13 : 20, -112).applyQuaternion(C.quaternion); vu.t.value = z; vu.da.value = smooth(.375, .44, p); this.vo.visible = vu.da.value > .01; this.mitte.value.lerp(ri, this.vf ? 1 - Math.exp(-1.6 * dt) : 1); this.vf = 1; vu.farbe.value.set(.020, .018, .022).multiplyScalar(1 + u.hell.value); vu.durch.value.copy(u.wl.value).multiplyScalar(.045);
-    const ku = this.kr.userData.u; this.weg.addScaledVector(v, 1000).addScaledVector(WIND, -9 * dt * ruht); ['x', 'y', 'z'].forEach((q) => { this.weg[q] = ((this.weg[q] % 46) + 46) % 46; }); ku.weg.value.copy(this.weg); ku.zug.value.copy(v).multiplyScalar(1000 / Math.max(dt, .004) * .018).addScaledVector(WIND, -9 * .018).clampLength(0, 5); ku.t.value = z; ku.asp.value = C.aspect; ku.px.value = 1 / (this.hoehePx || 900); ku.da.value = lerp(.05, .55, smooth(.12, .36, p)) * (.55 + Math.min(1.2, this.tempo)); ku.farbe.value.copy(u.wl.value).multiplyScalar(.75).addScalar(.05);
+    const vu = this.vo.userData.u,
+      ri = new THREE.Vector3(br ? 16 : 3, br ? 13 : 20, -112).applyQuaternion(C.quaternion);
+    vu.t.value = z;
+    vu.da.value = smooth(.375, .44, p);
+    this.vo.visible = vu.da.value > .01;
+    this.mitte.value.lerp(ri, this.vf ? 1 - Math.exp(-1.6 * dt) : 1);
+    this.vf = 1;
+    vu.farbe.value.set(.020, .018, .022).multiplyScalar(1 + u.hell.value);
+    vu.durch.value.copy(u.wl.value).multiplyScalar(.045);
+    const ku = this.kr.userData.u;
+    this.weg.addScaledVector(v, 1000).addScaledVector(WIND, -9 * dt * ruht);
+    ['x', 'y', 'z'].forEach((q) => {
+      this.weg[q] = ((this.weg[q] % 46) + 46) % 46;
+    });
+    ku.weg.value.copy(this.weg);
+    ku.zug.value.copy(v).multiplyScalar(1000 / Math.max(dt, .004) * .018).addScaledVector(WIND, -9 * .018).clampLength(0, 5);
+    ku.t.value = z;
+    ku.asp.value = C.aspect;
+    ku.px.value = 1 / (this.hoehePx || 900);
+    ku.da.value = lerp(.05, .55, smooth(.12, .36, p)) * (.55 + Math.min(1.2, this.tempo));
+    ku.farbe.value.copy(u.wl.value).multiplyScalar(.75).addScalar(.05);
   }
 }

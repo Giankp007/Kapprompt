@@ -15,12 +15,41 @@ const PUNKTE = [
 ];
 export const ENDE = PUNKTE[PUNKTE.length - 1][0];
 /* Umkehrung: Welcher Takt gehört zu dieser Rollhöhe? Damit der Film überall weiterlaufen kann */
-export function taktBei(y, items, von) { let a = -.212, b = ENDE - .001; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (hoehe(m, items, von) < y) a = m; else b = m; } return b; }
+export function taktBei(y, items, von) {
+  let a = -.212, b = ENDE - .001;
+  for (let i = 0; i < 22; i++) {
+    const m = (a + b) / 2;
+    if (hoehe(m, items, von) < y) a = m;
+    else b = m;
+  }
+  return b;
+}
 /* Bilder, deren Anfang zu knapp hinter dem Ende des vorigen liegt, überblenden genau auf dem Schlag. Ergebnis: Rollhöhe in Bildpunkten, null am Schluss */
 export function hoehe(J, items, von) {
-  const vh = innerHeight, ort = {}; for (const i of items) ort[i.el.id] = [scrollY + i.top, i.h - vh]; const y = (k) => { if (k < 0) return von; const [, id, p] = PUNKTE[k], o = ort[id]; return Math.max(von, o[0] + p * o[1]); }, x = (k) => (k < 0 ? -.212 : PUNKTE[k][0]), n = PUNKTE.length; if (J >= PUNKTE[n - 1][0]) return null;
-  let i = -1; while (i < n - 2 && J >= x(i + 1)) i++; const X = [i - 1, i, i + 1, i + 2].map((k) => Math.min(n - 1, Math.max(-1, k))), h = x(i + 1) - x(i), d = (a, b) => (a === b ? null : (y(b) - y(a)) / (x(b) - x(a))), d0 = d(X[0], X[1]), d1 = d(X[1], X[2]), d2 = d(X[2], X[3]);
+  const vh = innerHeight, ort = {};
+  for (const i of items) ort[i.el.id] = [scrollY + i.top, i.h - vh];
+  const y = (k) => {
+    if (k < 0) return von;
+    const [, id, p] = PUNKTE[k], o = ort[id];
+    return Math.max(von, o[0] + p * o[1]);
+  },
+    x = (k) => (k < 0 ? -.212 : PUNKTE[k][0]),
+    n = PUNKTE.length;
+  if (J >= PUNKTE[n - 1][0]) return null;
+  let i = -1;
+  while (i < n - 2 && J >= x(i + 1)) i++;
+  const X = [i - 1, i, i + 1, i + 2].map((k) => Math.min(n - 1, Math.max(-1, k))),
+    h = x(i + 1) - x(i),
+    d = (a, b) => (a === b ? null : (y(b) - y(a)) / (x(b) - x(a))),
+    d0 = d(X[0], X[1]),
+    d1 = d(X[1], X[2]),
+    d2 = d(X[2], X[3]);
   /* einfarbig steigend: harmonisches Mittel der Steigungen, dadurch nie rückwärts */
-  const m = (a, b) => (a === null ? (b || 0) * .6 : b === null ? 0 : a * b <= 0 ? 0 : 2 * a * b / (a + b)), m0 = m(d0, d1), m1 = m(d1, d2), f = Math.min(1, Math.max(0, (J - x(i)) / h)), f2 = f * f, f3 = f2 * f;
+  const m = (a, b) => (a === null ? (b || 0) * .6 : b === null ? 0 : a * b <= 0 ? 0 : 2 * a * b / (a + b)),
+    m0 = m(d0, d1),
+    m1 = m(d1, d2),
+    f = Math.min(1, Math.max(0, (J - x(i)) / h)),
+    f2 = f * f,
+    f3 = f2 * f;
   return (2 * f3 - 3 * f2 + 1) * y(i) + (f3 - 2 * f2 + f) * h * m0 + (3 * f2 - 2 * f3) * y(i + 1) + (f3 - f2) * h * m1;
 }

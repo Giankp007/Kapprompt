@@ -21,8 +21,23 @@ const ERKLAERT = [
   ['Wolken', 'Zufällige Flecken. Wo der Wert hoch ist, steht eine Wolke, sonst bleibt der Himmel frei.'],
   ['Berge', 'Eine gezackte Linie gibt die Höhe vor. Alles darunter wird Berg, alles darüber bleibt Himmel.'],
 ];
-const ANTWORT = { de: ['Eure Sätze.', 'Und der nächste.'], en: ['Your sentences.', 'And the next one.'], fr: ['Vos phrases.', 'Et la suivante.'], el: ['Οι φράσεις σας.', 'Και η επόμενη.'] }[L];
-const TOENE = { rot: [1.95, .50, .30], orange: [1.80, .82, .28], gold: [1.55, 1.05, .38], rosa: [1.62, .62, 1.02], violett: [1.10, .60, 1.75], blau: [.55, .88, 1.85], gruen: [.68, 1.32, .72], dunkel: [.74, .78, 1.02] }, NAME = { rot: 'rot', orange: 'orange', gold: 'golden', rosa: 'rosa', violett: 'violett', blau: 'blau', gruen: 'grün', dunkel: 'dunkel' };
+const ANTWORT = {
+  de: ['Eure Sätze.', 'Und der nächste.'],
+  en: ['Your sentences.', 'And the next one.'],
+  fr: ['Vos phrases.', 'Et la suivante.'],
+  el: ['Οι φράσεις σας.', 'Και η επόμενη.']
+}[L];
+const TOENE = {
+  rot: [1.95, .50, .30],
+  orange: [1.80, .82, .28],
+  gold: [1.55, 1.05, .38],
+  rosa: [1.62, .62, 1.02],
+  violett: [1.10, .60, 1.75],
+  blau: [.55, .88, 1.85],
+  gruen: [.68, 1.32, .72],
+  dunkel: [.74, .78, 1.02]
+},
+  NAME = { rot: 'rot', orange: 'orange', gold: 'golden', rosa: 'rosa', violett: 'violett', blau: 'blau', gruen: 'grün', dunkel: 'dunkel' };
 
 export const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 /* Himmel: Licht, das an Luft und Dunst gestreut wird, für jede Blickrichtung aufsummiert */
@@ -93,64 +108,398 @@ ${OBEN('oben', true)}${OBEN('spiegel', false)}void main(){ vec3 blick=normalize(
 
 /* Farbe von Sonne und Wolkenlicht für einen Sonnenstand, dazu die Belichtung, mit der man noch etwas sieht */
 export function tageslicht(el) {
-  const luft = (g) => { const s = Math.sin(Math.max(g, -1.2) * Math.PI / 180), m = 1 / (Math.max(s, 0) + .15 * (Math.max(g, -.45) + 3.885) ** -1.253); return [.0464, .108, .265].map((b) => Math.exp(-b * m * .92 - .010 * m)); };
-  return { sonne: luft(el), wolke: luft(el + 1.6), hell: lerp(lerp(.36, 1.75, smooth(6, -.6, el)), 5.2, smooth(-.2, -7, el)) * (1 - smooth(-7, -14, el) * .45) };
+  const luft = (g) => {
+    const s = Math.sin(Math.max(g, -1.2) * Math.PI / 180),
+      m = 1 / (Math.max(s, 0) + .15 * (Math.max(g, -.45) + 3.885) ** -1.253);
+    return [.0464, .108, .265].map((b) => Math.exp(-b * m * .92 - .010 * m));
+  };
+  return {
+    sonne: luft(el),
+    wolke: luft(el + 1.6),
+    hell: lerp(lerp(.36, 1.75, smooth(6, -.6, el)), 5.2, smooth(-.2, -7, el)) * (1 - smooth(-7, -14, el) * .45)
+  };
 }
 /* Segelboote: Rumpf, Mast, zwei Segel, jedes Boot eine Instanz. Einheit Meter, Wasserlinie bei y = 0. art: 0 Rumpf, 1 Segel, 2 Mast, 3 Licht */
 function boote(liste, u) {
-  const P = [], A = [], tri = (k, ...p) => { P.push(...p.flat()); for (let i = 0; i < p.length; i++) A.push(k); }, vier = (k, a, b, c, d) => tri(k, a, b, c, a, c, d);
-  const R = [[-4.2, .75, .85], [-2.4, 1.15, .8], [0, 1.35, .82], [2.4, .95, .95], [4.7, .04, 1.2]]; for (let i = 0; i < 4; i++) for (const s of [1, -1]) { const [x0, b0, h0] = R[i], [x1, b1, h1] = R[i + 1]; vier(0, [x0, h0, b0 * s], [x1, h1, b1 * s], [x1, -.2, b1 * .55 * s], [x0, -.2, b0 * .6 * s]); tri(0, [x0, h0, b0 * s], [x1, h1, b1 * s], [x1, h1, 0]); tri(0, [x0, h0, b0 * s], [x1, h1, 0], [x0, h0, 0]); } vier(0, [-4.2, .85, .75], [-4.2, .85, -.75], [-4.2, -.2, -.45], [-4.2, -.2, .45]); vier(0, [-1.8, 1.35, .6], [1.4, 1.45, .5], [1.6, .9, .6], [-2, .85, .7]); vier(0, [-1.8, 1.35, -.6], [1.4, 1.45, -.5], [1.6, .9, -.6], [-2, .85, -.7]); vier(0, [-1.8, 1.35, .6], [1.4, 1.45, .5], [1.4, 1.45, -.5], [-1.8, 1.35, -.6]);
-  for (const [x, z] of [[.07, 0], [0, .07]]) vier(2, [.7 - x, .8, -z], [.7 + x, .8, z], [.7 + x * .6, 12.2, z * .6], [.7 - x * .6, 12.2, -z * .6]); vier(2, [.7, 1.75, .05], [-3.9, 1.6, .05], [-3.9, 1.48, -.05], [.7, 1.6, -.05]);
-  const segel = (f) => { const n = 9; for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) vier(1, f(i / n, j / 5), f((i + 1) / n, j / 5), f((i + 1) / n, (j + 1) / 5), f(i / n, (j + 1) / 5)); };
-  segel((h, b) => { const w = 4.5 * (1 - h) ** .82 + .12, k = b * w; return [.55 - k, 1.9 + h * 10, Math.sin(b * 2.6) * .55 * (1 - h * .6)]; }); segel((h, b) => { const x0 = 4.5 - 3.7 * h, w = 4.3 * (1 - h); return [x0 - b * w * .95, 1.35 + h * 9.4 + b * .5 * (1 - h), Math.sin(b * 2.5) * .7 * (1 - h * .7)]; }); vier(3, [.55, 12.2, 0], [.85, 12.2, 0], [.85, 12.5, 0], [.55, 12.5, 0]); vier(3, [.7, 12.2, -.15], [.7, 12.2, .15], [.7, 12.5, .15], [.7, 12.5, -.15]);
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('art', new THREE.BufferAttribute(new Float32Array(A), 1)); g.setAttribute('b', new THREE.InstancedBufferAttribute(new Float32Array(liste.flat()), 4)); g.instanceCount = liste.length;
-  const bau = (sp) => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: !sp, vertexShader: `attribute float art; attribute vec4 b; uniform float t, weg, hoch; varying float k, tief; varying vec3 p0; varying vec3 ort; void main(){ k=art; p0=position; vec3 p=position; float n=.13+.035*sin(t*.9+b.x), m=.02*sin(t*1.3+b.y); p.yz=mat2(cos(n),sin(n),-sin(n),cos(n))*p.yz; p.xy=mat2(cos(m),-sin(m),sin(m),cos(m))*p.xy; p.y+=.07*sin(t*1.1+b.x*3.); p.xz=mat2(cos(b.w),-sin(b.w),sin(b.w),cos(b.w))*p.xz; p*=b.z; ${sp ? 'p.x+=(sin(p.y*2.1+t*2.4)*.13+sin(p.y*5.3-t*3.1)*.06)*(.4+p.y*.22); p.y=-p.y*1.04;' : ''} p+=vec3(b.x+2.*sin(t*.07+b.y),-hoch,-b.y+weg); ort=p; tief=length(p); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, fragmentShader: `uniform vec3 licht, wolkl, sonne, rand, kalt; uniform float nacht, da; varying float k, tief; varying vec3 p0, ort; void main(){ if(ort.z>-.6) discard; vec3 v=normalize(ort); float mu=max(0.,dot(v,licht)); vec3 c; if(k<.5) c=kalt*(.10+.10*smoothstep(.2,1.2,p0.y))+wolkl*.010; else if(k<1.5){ float naht=smoothstep(.0,.06,abs(fract(p0.y*.62)-.5)*.5); c=kalt*.55+wolkl*(.16+.62*pow(mu,5.)+.5*pow(mu,40.))*vec3(1.,.90,.76); c*=mix(.80,1.,naht)*(.80+.28*smoothstep(-3.6,4.2,p0.x)+.10*sin(p0.x*2.1+p0.y*.55)); /* Bahnen, Bauch und feine Falten */ } else if(k<2.5) c=kalt*.12; else c=mix(kalt*.2,vec3(3.2,2.3,1.2),nacht); float dunst=1.-exp(-tief*.0011); c=mix(c,rand*.8,dunst); float a=da*smoothstep(1500.,1100.,tief); ${sp ? 'a*=.50*exp(-p0.y*.10); c*=.62;' : ''} gl_FragColor=vec4(c,a); }` })); m.frustumCulled = false; m.renderOrder = sp ? 0 : 1; return m; };
+  const P = [],
+    A = [],
+    tri = (k, ...p) => {
+      P.push(...p.flat());
+      for (let i = 0; i < p.length; i++) A.push(k);
+    },
+    vier = (k, a, b, c, d) => tri(k, a, b, c, a, c, d);
+  const R = [[-4.2, .75, .85], [-2.4, 1.15, .8], [0, 1.35, .82], [2.4, .95, .95], [4.7, .04, 1.2]];
+  for (let i = 0; i < 4; i++) for (const s of [1, -1]) {
+    const [x0, b0, h0] = R[i], [x1, b1, h1] = R[i + 1];
+    vier(0, [x0, h0, b0 * s], [x1, h1, b1 * s], [x1, -.2, b1 * .55 * s], [x0, -.2, b0 * .6 * s]);
+    tri(0, [x0, h0, b0 * s], [x1, h1, b1 * s], [x1, h1, 0]);
+    tri(0, [x0, h0, b0 * s], [x1, h1, 0], [x0, h0, 0]);
+  }
+  vier(0, [-4.2, .85, .75], [-4.2, .85, -.75], [-4.2, -.2, -.45], [-4.2, -.2, .45]);
+  vier(0, [-1.8, 1.35, .6], [1.4, 1.45, .5], [1.6, .9, .6], [-2, .85, .7]);
+  vier(0, [-1.8, 1.35, -.6], [1.4, 1.45, -.5], [1.6, .9, -.6], [-2, .85, -.7]);
+  vier(0, [-1.8, 1.35, .6], [1.4, 1.45, .5], [1.4, 1.45, -.5], [-1.8, 1.35, -.6]);
+  for (const [x, z] of [[.07, 0], [0, .07]]) vier(2, [.7 - x, .8, -z], [.7 + x, .8, z], [.7 + x * .6, 12.2, z * .6], [.7 - x * .6, 12.2, -z * .6]);
+  vier(2, [.7, 1.75, .05], [-3.9, 1.6, .05], [-3.9, 1.48, -.05], [.7, 1.6, -.05]);
+  const segel = (f) => {
+    const n = 9;
+    for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) vier(1, f(i / n, j / 5), f((i + 1) / n, j / 5), f((i + 1) / n, (j + 1) / 5), f(i / n, (j + 1) / 5));
+  };
+  segel((h, b) => {
+    const w = 4.5 * (1 - h) ** .82 + .12, k = b * w;
+    return [.55 - k, 1.9 + h * 10, Math.sin(b * 2.6) * .55 * (1 - h * .6)];
+  });
+  segel((h, b) => {
+    const x0 = 4.5 - 3.7 * h, w = 4.3 * (1 - h);
+    return [x0 - b * w * .95, 1.35 + h * 9.4 + b * .5 * (1 - h), Math.sin(b * 2.5) * .7 * (1 - h * .7)];
+  });
+  vier(3, [.55, 12.2, 0], [.85, 12.2, 0], [.85, 12.5, 0], [.55, 12.5, 0]);
+  vier(3, [.7, 12.2, -.15], [.7, 12.2, .15], [.7, 12.5, .15], [.7, 12.5, -.15]);
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+  g.setAttribute('art', new THREE.BufferAttribute(new Float32Array(A), 1));
+  g.setAttribute('b', new THREE.InstancedBufferAttribute(new Float32Array(liste.flat()), 4));
+  g.instanceCount = liste.length;
+  const bau = (sp) => {
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: u,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: !sp,
+      vertexShader: `attribute float art; attribute vec4 b; uniform float t, weg, hoch; varying float k, tief; varying vec3 p0; varying vec3 ort; void main(){ k=art; p0=position; vec3 p=position; float n=.13+.035*sin(t*.9+b.x), m=.02*sin(t*1.3+b.y); p.yz=mat2(cos(n),sin(n),-sin(n),cos(n))*p.yz; p.xy=mat2(cos(m),-sin(m),sin(m),cos(m))*p.xy; p.y+=.07*sin(t*1.1+b.x*3.); p.xz=mat2(cos(b.w),-sin(b.w),sin(b.w),cos(b.w))*p.xz; p*=b.z; ${sp ? 'p.x+=(sin(p.y*2.1+t*2.4)*.13+sin(p.y*5.3-t*3.1)*.06)*(.4+p.y*.22); p.y=-p.y*1.04;' : ''} p+=vec3(b.x+2.*sin(t*.07+b.y),-hoch,-b.y+weg); ort=p; tief=length(p); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+      fragmentShader: `uniform vec3 licht, wolkl, sonne, rand, kalt; uniform float nacht, da; varying float k, tief; varying vec3 p0, ort; void main(){ if(ort.z>-.6) discard; vec3 v=normalize(ort); float mu=max(0.,dot(v,licht)); vec3 c; if(k<.5) c=kalt*(.10+.10*smoothstep(.2,1.2,p0.y))+wolkl*.010; else if(k<1.5){ float naht=smoothstep(.0,.06,abs(fract(p0.y*.62)-.5)*.5); c=kalt*.55+wolkl*(.16+.62*pow(mu,5.)+.5*pow(mu,40.))*vec3(1.,.90,.76); c*=mix(.80,1.,naht)*(.80+.28*smoothstep(-3.6,4.2,p0.x)+.10*sin(p0.x*2.1+p0.y*.55)); /* Bahnen, Bauch und feine Falten */ } else if(k<2.5) c=kalt*.12; else c=mix(kalt*.2,vec3(3.2,2.3,1.2),nacht); float dunst=1.-exp(-tief*.0011); c=mix(c,rand*.8,dunst); float a=da*smoothstep(1500.,1100.,tief); ${sp ? 'a*=.50*exp(-p0.y*.10); c*=.62;' : ''} gl_FragColor=vec4(c,a); }`
+    }));
+    m.frustumCulled = false;
+    m.renderOrder = sp ? 0 : 1;
+    return m;
+  };
   return [bau(true), bau(false)];
 }
 /* Gänse im Keil; tt ist die jetzige Zeit, dadurch zeigt der Unterschied zweier Zeitpunkte nur die Flugrichtung */
-const KEIL = 'vec3 ort(float t, vec4 a){ float s=mod(nr,2.)<.5?1.:-1., k=floor((nr+1.)*.5); return lage+vec3(s*k*1.25+sin(t*.7+a.x*20.)*.16,-k*.10+sin(t*1.1+a.y*20.)*.14,k*1.15+sin(t*.6+a.z*20.)*.2)+kurs*(t-tt); }', FLUEGEL = 'float schlag(float t, vec4 a){ return sin(t*8.2-nr*.55+a.w*1.4)*.62+.08; }';
+const KEIL = 'vec3 ort(float t, vec4 a){ float s=mod(nr,2.)<.5?1.:-1., k=floor((nr+1.)*.5); return lage+vec3(s*k*1.25+sin(t*.7+a.x*20.)*.16,-k*.10+sin(t*1.1+a.y*20.)*.14,k*1.15+sin(t*.6+a.z*20.)*.2)+kurs*(t-tt); }',
+  FLUEGEL = 'float schlag(float t, vec4 a){ return sin(t*8.2-nr*.55+a.w*1.4)*.62+.08; }';
 export class Abend extends Welt {
   async init() {
-    this.film = true; this.zug = 0; this.look = { exposure: 1, bloom: .34, radius: .85, threshold: .9, vig: .35, ca: .0015, grain: .045, sat: 1.06 }; const S = this.scene, C = this.camera, R = this.stage.renderer; C.fov = 46; C.near = .1; C.far = 3000; S.background = null; const e = this.el;
-    this.rt = new THREE.WebGLRenderTarget(mobile ? 96 : 160, mobile ? 64 : 112, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); const rg = new THREE.WebGLRenderTarget(4096, 1, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.stage.blit(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: GRATE, uniforms: { rausch: { value: rauschbild() } }, depthTest: false, depthWrite: false }), rg);
-    this.mH = new THREE.ShaderMaterial({ uniforms: { licht: { value: new THREE.Vector3(0, .1, -1) } }, vertexShader: VS, fragmentShader: HIMMEL, depthTest: false, depthWrite: false }); this.elAlt = 99;
+    this.film = true;
+    this.zug = 0;
+    this.look = { exposure: 1, bloom: .34, radius: .85, threshold: .9, vig: .35, ca: .0015, grain: .045, sat: 1.06 };
+    const S = this.scene, C = this.camera, R = this.stage.renderer;
+    C.fov = 46;
+    C.near = .1;
+    C.far = 3000;
+    S.background = null;
+    const e = this.el;
+    this.rt = new THREE.WebGLRenderTarget(mobile ? 96 : 160, mobile ? 64 : 112, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const rg = new THREE.WebGLRenderTarget(4096, 1, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.stage.blit(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: GRATE, uniforms: { rausch: { value: rauschbild() } }, depthTest: false, depthWrite: false }), rg);
+    this.mH = new THREE.ShaderMaterial({
+      uniforms: { licht: { value: new THREE.Vector3(0, .1, -1) } },
+      vertexShader: VS,
+      fragmentShader: HIMMEL,
+      depthTest: false,
+      depthWrite: false
+    });
+    this.elAlt = 99;
     /* Antwort als Schriftzug; breit eine Zeile, hochkant zwei */
-    const bau = (zeilen, h) => { const z = []; zeilen.forEach((s, i) => z.push(...schreibe(s, -breite(s, h) / 2, -i * h * 1.55, h, { saat: 5 + i }))); return z; }, eine = [ANTWORT.join(' ')], H1 = 1, b1 = breite(eine[0], 1), b2 = Math.max(...ANTWORT.map((s) => breite(s, 1))); this.fassung = [[eine, b1], [ANTWORT, b2]].map(([z, b]) => { const zu = bau(z, H1), n = z.length, F = [-b / 2 - .5, -.75 - (n - 1) * 1.55, b / 2 + .5, 1.45], W = mobile ? 1024 : 2048; return { F, b, rt: backe(R, takte(zu, 0, 1, .3), F, W, Math.round(W * (F[3] - F[1]) / (F[2] - F[0])), .30), zu }; });
-    this.u = { sky: { value: this.rt.texture }, grate: { value: rg.texture }, rausch: { value: rauschbild() }, wolkt: { value: null }, schrift: { value: this.fassung[0].rt.texture }, licht: { value: this.mH.uniforms.licht.value }, sonne: { value: new THREE.Vector3() }, wolkl: { value: new THREE.Vector3() }, ton: { value: new THREE.Vector3(1, 1, 1) }, tonk: { value: 0 }, feld: { value: new THREE.Vector4() }, an: { value: new THREE.Vector4() }, berge: { value: 0 }, t: { value: 0 }, nacht: { value: 0 }, hell: { value: 1 }, linien: { value: 1 }, satz: { value: 0 }, px: { value: .001 }, weit: { value: 1 }, hoch: { value: 1.7 }, weg: { value: 0 }, frei: { value: 1 }, gross: { value: 1 } };
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec3 vR; void main(){ vec4 v=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(v.xyz/v.w); gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: BILD })); q.frustumCulled = false; q.renderOrder = -5; S.add(q);
+    const bau = (zeilen, h) => {
+      const z = [];
+      zeilen.forEach((s, i) => z.push(...schreibe(s, -breite(s, h) / 2, -i * h * 1.55, h, { saat: 5 + i })));
+      return z;
+    },
+      eine = [ANTWORT.join(' ')],
+      H1 = 1,
+      b1 = breite(eine[0], 1),
+      b2 = Math.max(...ANTWORT.map((s) => breite(s, 1)));
+    this.fassung = [[eine, b1], [ANTWORT, b2]].map(([z, b]) => {
+      const zu = bau(z, H1),
+        n = z.length,
+        F = [-b / 2 - .5, -.75 - (n - 1) * 1.55, b / 2 + .5, 1.45],
+        W = mobile ? 1024 : 2048;
+      return { F, b, rt: backe(R, takte(zu, 0, 1, .3), F, W, Math.round(W * (F[3] - F[1]) / (F[2] - F[0])), .30), zu };
+    });
+    this.u = {
+      sky: { value: this.rt.texture },
+      grate: { value: rg.texture },
+      rausch: { value: rauschbild() },
+      wolkt: { value: null },
+      schrift: { value: this.fassung[0].rt.texture },
+      licht: { value: this.mH.uniforms.licht.value },
+      sonne: { value: new THREE.Vector3() },
+      wolkl: { value: new THREE.Vector3() },
+      ton: { value: new THREE.Vector3(1, 1, 1) },
+      tonk: { value: 0 },
+      feld: { value: new THREE.Vector4() },
+      an: { value: new THREE.Vector4() },
+      berge: { value: 0 },
+      t: { value: 0 },
+      nacht: { value: 0 },
+      hell: { value: 1 },
+      linien: { value: 1 },
+      satz: { value: 0 },
+      px: { value: .001 },
+      weit: { value: 1 },
+      hoch: { value: 1.7 },
+      weg: { value: 0 },
+      frei: { value: 1 },
+      gross: { value: 1 }
+    };
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: this.u,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'varying vec3 vR; void main(){ vec4 v=inverse(projectionMatrix)*vec4(position.xy,1.,1.); vR=transpose(mat3(viewMatrix))*(v.xyz/v.w); gl_Position=vec4(position.xy,1.,1.); }',
+      fragmentShader: BILD
+    }));
+    q.frustumCulled = false;
+    q.renderOrder = -5;
+    S.add(q);
     /* Wolken als Rundbild, jedes Mal ein Viertel neu und weich über das alte gelegt */
-    this.rw = new THREE.WebGLRenderTarget(mobile ? 640 : 1536, mobile ? 256 : 576, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.u.wolkt.value = this.rw.texture; this.mW = new THREE.ShaderMaterial({ uniforms: { spar: this.stage.uSpar, ...Object.fromEntries(['sky', 'rausch', 'licht', 'sonne', 'wolkl', 'ton', 'tonk', 't', 'nacht', 'hell', 'weg'].map((k) => [k, this.u[k]])), phase: { value: 0 }, alles: { value: 1 } }, vertexShader: VS, fragmentShader: WOLKEN, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor, blendAlpha: 1 }); this.wn = 0; this.wel = 99;
+    this.rw = new THREE.WebGLRenderTarget(mobile ? 640 : 1536, mobile ? 256 : 576, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.u.wolkt.value = this.rw.texture;
+    this.mW = new THREE.ShaderMaterial({
+      uniforms: {
+        spar: this.stage.uSpar,
+        ...Object.fromEntries(['sky', 'rausch', 'licht', 'sonne', 'wolkl', 'ton', 'tonk', 't', 'nacht', 'hell', 'weg'].map((k) => [k, this.u[k]])),
+        phase: { value: 0 },
+        alles: { value: 1 }
+      },
+      vertexShader: VS,
+      fragmentShader: WOLKEN,
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.ConstantAlphaFactor,
+      blendDst: THREE.OneMinusConstantAlphaFactor,
+      blendAlpha: 1
+    });
+    this.wn = 0;
+    this.wel = 99;
     /* Boote, Gänse, Gischt */
-    const uB = this.uB = { licht: this.u.licht, wolkl: this.u.wolkl, sonne: this.u.sonne, nacht: this.u.nacht, t: this.u.t, weg: this.u.weg, hoch: this.u.hoch, rand: { value: new THREE.Vector3() }, kalt: { value: new THREE.Vector3() }, da: { value: 0 } }; this.bo = boote([[30, 118, 1, .5], [-34, 205, 1.05, 2.6], [21, 330, .95, 2.9], [-58, 420, 1.1, .2], [-20, 560, 1, .7], [44, 690, 1.15, 2.4], [-24, 905, 1, 2.8], [19, 1040, 1, .35], [66, 1190, 1.2, 2.7], [-70, 1500, 1.2, .5], [92, 1760, 1.2, 2.6], [-150, 1980, 1.3, .3]], uB); S.add(...this.bo);
-    this.ga = schwarm(mobile ? 9 : 13, 'uniform vec3 lage, kurs; uniform float tt; ' + KEIL, FLUEGEL, { spann: 1.7, saat: 4 }); const ug = this.ug = this.ga.material.uniforms; ug.lage = { value: new THREE.Vector3(0, 0, -60) }; ug.kurs = { value: new THREE.Vector3(0, 0, -9) }; ug.tt = { value: 0 }; this.ga.renderOrder = 2; S.add(this.ga);
-    this.gi = kristalle(mobile ? 160 : 420, 16, { saat: 6, dicke: .8 }); this.gi.renderOrder = 2; S.add(this.gi);
+    const uB = this.uB = {
+      licht: this.u.licht,
+      wolkl: this.u.wolkl,
+      sonne: this.u.sonne,
+      nacht: this.u.nacht,
+      t: this.u.t,
+      weg: this.u.weg,
+      hoch: this.u.hoch,
+      rand: { value: new THREE.Vector3() },
+      kalt: { value: new THREE.Vector3() },
+      da: { value: 0 }
+    };
+    this.bo = boote([[30, 118, 1, .5], [-34, 205, 1.05, 2.6], [21, 330, .95, 2.9], [-58, 420, 1.1, .2], [-20, 560, 1, .7], [44, 690, 1.15, 2.4], [-24, 905, 1, 2.8], [19, 1040, 1, .35], [66, 1190, 1.2, 2.7], [-70, 1500, 1.2, .5], [92, 1760, 1.2, 2.6], [-150, 1980, 1.3, .3]], uB);
+    S.add(...this.bo);
+    this.ga = schwarm(mobile ? 9 : 13, 'uniform vec3 lage, kurs; uniform float tt; ' + KEIL, FLUEGEL, { spann: 1.7, saat: 4 });
+    const ug = this.ug = this.ga.material.uniforms;
+    ug.lage = { value: new THREE.Vector3(0, 0, -60) };
+    ug.kurs = { value: new THREE.Vector3(0, 0, -9) };
+    ug.tt = { value: 0 };
+    this.ga.renderOrder = 2;
+    S.add(this.ga);
+    this.gi = kristalle(mobile ? 160 : 420, 16, { saat: 6, dicke: .8 });
+    this.gi.renderOrder = 2;
+    S.add(this.gi);
     /* Sterne, die sich zur Schrift sammeln, und ihr Spiegelbild */
-    const N = mobile ? 1300 : 3000, r = rng(12), P = new Float32Array(N * 3), Z = [new Float32Array(N * 3), new Float32Array(N * 3)]; for (let i = 0; i < N; i++) { const a = (r() - .5) * 2.3, el = .02 + r() ** .8 * .95; P.set([Math.tan(a * .55) * 1.05, Math.tan(el * .75), r()], i * 3); } this.fassung.forEach((f, v) => { const L2 = []; let ges = 0; for (const z of f.zu) for (let i = 1; i < z.length; i++) { const d = Math.hypot(z[i][0] - z[i - 1][0], z[i][1] - z[i - 1][1]); ges += d; L2.push([ges, z[i - 1], z[i]]); } for (let i = 0; i < N; i++) { const s = (i + r()) / N * ges; let a = 0, b = L2.length - 1; while (a < b) { const m = (a + b) >> 1; L2[m][0] < s ? (a = m + 1) : (b = m); } const u = r(); Z[v].set([lerp(L2[a][1][0], L2[a][2][0], u) + (r() - .5) * .07, lerp(L2[a][1][1], L2[a][2][1], u) + (r() - .5) * .07, i / N], i * 3); } });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('z0', new THREE.BufferAttribute(Z[0], 3)); g.setAttribute('z1', new THREE.BufferAttribute(Z[1], 3)); this.uP = { t: this.u.t, auf: { value: 0 }, da: { value: 0 }, zwei: { value: 0 }, lage: { value: new THREE.Vector3() }, h: { value: 900 }, glanz: { value: 1 } };
-    const pm = (sp) => { const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: this.uP, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute vec3 z0,z1; uniform float t,auf,da,zwei,h; uniform vec3 lage; varying float a; void main(){ vec3 z=mix(z0,z1,zwei); vec2 ziel=lage.xy+z.xy*lage.z; float e=smoothstep(z.z*.62,z.z*.62+.38,auf); vec2 p=mix(position.xy,ziel,e); vec2 q=ziel-position.xy; p+=vec2(-q.y,q.x)*sin(e*3.1416)*(position.z-.35)*.55; float fl=.72+.28*sin(t*(1.+position.z*3.)+position.z*70.); vec3 d=vec3(p,-1.); ${sp ? 'd.y=-d.y; d.x+=sin(d.y*190.+t*2.2+position.z*9.)*.0035*(1.+4.*abs(d.y)); d.y*=1.+(position.z-.5)*.22;' : ''} gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*d*100.,1.); gl_PointSize=h*(.0016+.0030*pow(position.z,5.)+.0012*sin(e*3.1416))*${sp ? '1.5' : '1.'}; a=da*fl*mix(.35+.65*position.z,.80,e)*${sp ? '.16' : '1.'}; }`, fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; float g=exp(-d*d*4.)-.018; if(g<0.) discard; gl_FragColor=vec4(vec3(.92,.95,1.)*g*a*1.5,1.); }' })); m.frustumCulled = false; m.renderOrder = 3; S.add(m); return m; }; this.st = [pm(false), pm(true)];
+    const N = mobile ? 1300 : 3000,
+      r = rng(12),
+      P = new Float32Array(N * 3),
+      Z = [new Float32Array(N * 3), new Float32Array(N * 3)];
+    for (let i = 0; i < N; i++) {
+      const a = (r() - .5) * 2.3, el = .02 + r() ** .8 * .95;
+      P.set([Math.tan(a * .55) * 1.05, Math.tan(el * .75), r()], i * 3);
+    }
+    this.fassung.forEach((f, v) => {
+      const L2 = [];
+      let ges = 0;
+      for (const z of f.zu) for (let i = 1; i < z.length; i++) {
+        const d = Math.hypot(z[i][0] - z[i - 1][0], z[i][1] - z[i - 1][1]);
+        ges += d;
+        L2.push([ges, z[i - 1], z[i]]);
+      }
+      for (let i = 0; i < N; i++) {
+        const s = (i + r()) / N * ges;
+        let a = 0, b = L2.length - 1;
+        while (a < b) {
+          const m = (a + b) >> 1;
+          L2[m][0] < s ? (a = m + 1) : (b = m);
+        }
+        const u = r();
+        Z[v].set([lerp(L2[a][1][0], L2[a][2][0], u) + (r() - .5) * .07, lerp(L2[a][1][1], L2[a][2][1], u) + (r() - .5) * .07, i / N], i * 3);
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('z0', new THREE.BufferAttribute(Z[0], 3));
+    g.setAttribute('z1', new THREE.BufferAttribute(Z[1], 3));
+    this.uP = {
+      t: this.u.t,
+      auf: { value: 0 },
+      da: { value: 0 },
+      zwei: { value: 0 },
+      lage: { value: new THREE.Vector3() },
+      h: { value: 900 },
+      glanz: { value: 1 }
+    };
+    const pm = (sp) => {
+      const m = new THREE.Points(g, new THREE.ShaderMaterial({
+        uniforms: this.uP,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `attribute vec3 z0,z1; uniform float t,auf,da,zwei,h; uniform vec3 lage; varying float a; void main(){ vec3 z=mix(z0,z1,zwei); vec2 ziel=lage.xy+z.xy*lage.z; float e=smoothstep(z.z*.62,z.z*.62+.38,auf); vec2 p=mix(position.xy,ziel,e); vec2 q=ziel-position.xy; p+=vec2(-q.y,q.x)*sin(e*3.1416)*(position.z-.35)*.55; float fl=.72+.28*sin(t*(1.+position.z*3.)+position.z*70.); vec3 d=vec3(p,-1.); ${sp ? 'd.y=-d.y; d.x+=sin(d.y*190.+t*2.2+position.z*9.)*.0035*(1.+4.*abs(d.y)); d.y*=1.+(position.z-.5)*.22;' : ''} gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*d*100.,1.); gl_PointSize=h*(.0016+.0030*pow(position.z,5.)+.0012*sin(e*3.1416))*${sp ? '1.5' : '1.'}; a=da*fl*mix(.35+.65*position.z,.80,e)*${sp ? '.16' : '1.'}; }`,
+        fragmentShader: 'varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; float g=exp(-d*d*4.)-.018; if(g<0.) discard; gl_FragColor=vec4(vec3(.92,.95,1.)*g*a*1.5,1.); }'
+      }));
+      m.frustumCulled = false;
+      m.renderOrder = 3;
+      S.add(m);
+      return m;
+    };
+    this.st = [pm(false), pm(true)];
     /* Programmzeilen */
-    const c = e.querySelector('[data-code]'); this.zl = ZEILE.map((z, i) => { const s = document.createElement('li'); s.innerHTML = '<p><b></b> <span></span></p><code></code>'; s.querySelector('b').textContent = ue(ERKLAERT[i][0]); s.querySelector('span').textContent = ue(ERKLAERT[i][1]); s.lastElementChild.textContent = z; c.append(s); return s; }); this.ct = e.querySelector('[data-codetext]'); this.nr = -2; this.ph = 0;
+    const c = e.querySelector('[data-code]');
+    this.zl = ZEILE.map((z, i) => {
+      const s = document.createElement('li');
+      s.innerHTML = '<p><b></b> <span></span></p><code></code>';
+      s.querySelector('b').textContent = ue(ERKLAERT[i][0]);
+      s.querySelector('span').textContent = ue(ERKLAERT[i][1]);
+      s.lastElementChild.textContent = z;
+      c.append(s);
+      return s;
+    });
+    this.ct = e.querySelector('[data-codetext]');
+    this.nr = -2;
+    this.ph = 0;
   }
-  resize(w, h, s) { super.resize(w, h, s); if (!this.u) return; const br = this.breit, f = this.fassung[br ? 0 : 1], C = this.camera; C.fov = br ? 46 : 62; C.updateProjectionMatrix(); const tan = Math.tan(C.fov * Math.PI / 360), hw = tan * w / h, m = Math.min((br ? 1.46 : 1.72) * hw / f.b, br ? .17 : .2), y = br ? .285 : .50; this.uP.lage.value.set(0, y, m); this.u.feld.value.set(f.F[0] * m, y + f.F[1] * m, f.F[2] * m, y + f.F[3] * m); this.u.schrift.value = f.rt.texture; this.uP.zwei.value = br ? 0 : 1; this.uP.h.value = h * (this.stage.scale || 1); this.u.px.value = 2 * tan / (h * (this.stage.scale || 1)); }
+  resize(w, h, s) {
+    super.resize(w, h, s);
+    if (!this.u) return;
+    const br = this.breit, f = this.fassung[br ? 0 : 1], C = this.camera;
+    C.fov = br ? 46 : 62;
+    C.updateProjectionMatrix();
+    const tan = Math.tan(C.fov * Math.PI / 360),
+      hw = tan * w / h,
+      m = Math.min((br ? 1.46 : 1.72) * hw / f.b, br ? .17 : .2),
+      y = br ? .285 : .50;
+    this.uP.lage.value.set(0, y, m);
+    this.u.feld.value.set(f.F[0] * m, y + f.F[1] * m, f.F[2] * m, y + f.F[3] * m);
+    this.u.schrift.value = f.rt.texture;
+    this.uP.zwei.value = br ? 0 : 1;
+    this.uP.h.value = h * (this.stage.scale || 1);
+    this.u.px.value = 2 * tan / (h * (this.stage.scale || 1));
+  }
   texturen = [];
   update({ p, dt, t, pointer, stage }) {
-    const u = this.u, C = this.camera, br = this.breit, f = (a, b) => smooth(a, b, p), an = (i) => f(.228 + i * .068, .278 + i * .068); u.t.value = reduce ? 6 : t; u.an.value.set(an(0), an(1), an(2), an(3)); u.berge.value = an(4); u.linien.value = f(-.02, .05) * (1 - f(.50, .57));
+    const u = this.u,
+      C = this.camera,
+      br = this.breit,
+      f = (a, b) => smooth(a, b, p),
+      an = (i) => f(.228 + i * .068, .278 + i * .068);
+    u.t.value = reduce ? 6 : t;
+    u.an.value.set(an(0), an(1), an(2), an(3));
+    u.berge.value = an(4);
+    u.linien.value = f(-.02, .05) * (1 - f(.50, .57));
     /* Sonnenstand über den Scroll */
-    const K = [[0, 6], [.24, 6], [.56, 4.4], [.66, 2.5], [.74, -.3], [.80, -4.6], [.88, -12], [1, -15]]; let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const el = lerp(K[i][1], K[i + 1][1], clamp((p - K[i][0]) / (K[i + 1][0] - K[i][0]))), er = el * Math.PI / 180, l = this.mH.uniforms.licht.value.set(Math.sin(.10) * Math.cos(er), Math.sin(er), -Math.cos(.10) * Math.cos(er)); if (Math.abs(el - this.elAlt) > .02) { this.elAlt = el; stage.blit(this.mH, this.rt); }
-    const tele = f(.56, .66), { sonne: S } = tageslicht(el - 2.0 * tele), { wolke: W } = tageslicht(el - 1.4 * tele), hell = tageslicht(el).hell * (1 - .22 * tele * smooth(-.5, 1.5, el)), sicht = smooth(-1.1, .1, el), wi = smooth(-6.5, -.5, el); u.frei.value = lerp(smooth(-1.2, .2, el), smooth(.6, 2.2, el), u.berge.value); u.sonne.value.set(...S).multiplyScalar(11 * sicht); u.wolkl.value.set(...W).multiplyScalar(5.2 * wi); u.hell.value = hell; u.nacht.value = f(.79, .89);
-    const w = stage.himmelwort, T = TOENE[w] || [1, 1, 1], k = reduce ? 1 : 1 - Math.exp(-3 * dt); u.ton.value.lerp(new THREE.Vector3(...T), k); u.tonk.value += ((w ? 1 : 0) - u.tonk.value) * k;
+    const K = [[0, 6], [.24, 6], [.56, 4.4], [.66, 2.5], [.74, -.3], [.80, -4.6], [.88, -12], [1, -15]];
+    let i = 0;
+    while (i < K.length - 2 && p > K[i + 1][0]) i++;
+    const el = lerp(K[i][1], K[i + 1][1], clamp((p - K[i][0]) / (K[i + 1][0] - K[i][0]))),
+      er = el * Math.PI / 180,
+      l = this.mH.uniforms.licht.value.set(Math.sin(.10) * Math.cos(er), Math.sin(er), -Math.cos(.10) * Math.cos(er));
+    if (Math.abs(el - this.elAlt) > .02) {
+      this.elAlt = el;
+      stage.blit(this.mH, this.rt);
+    }
+    const tele = f(.56, .66),
+      { sonne: S } = tageslicht(el - 2.0 * tele),
+      { wolke: W } = tageslicht(el - 1.4 * tele),
+      hell = tageslicht(el).hell * (1 - .22 * tele * smooth(-.5, 1.5, el)),
+      sicht = smooth(-1.1, .1, el),
+      wi = smooth(-6.5, -.5, el);
+    u.frei.value = lerp(smooth(-1.2, .2, el), smooth(.6, 2.2, el), u.berge.value);
+    u.sonne.value.set(...S).multiplyScalar(11 * sicht);
+    u.wolkl.value.set(...W).multiplyScalar(5.2 * wi);
+    u.hell.value = hell;
+    u.nacht.value = f(.79, .89);
+    const w = stage.himmelwort, T = TOENE[w] || [1, 1, 1], k = reduce ? 1 : 1 - Math.exp(-3 * dt);
+    u.ton.value.lerp(new THREE.Vector3(...T), k);
+    u.tonk.value += ((w ? 1 : 0) - u.tonk.value) * k;
     /* Sterne sammeln sich */
-    this.uP.da.value = f(.80, .87); this.uP.auf.value = f(.835, .955); u.satz.value = f(.90, .985);
-    const sch = reduce ? 0 : 1, ho = (br ? .075 : .10 - .17 * f(.17, .22) * (1 - f(.53, .60))) /* hochkant steht der Text unten, also rückt die Sonne darüber */ + f(.80, .93) * (br ? .045 : .13); C.position.set(0, 0, 0); C.rotation.set(0, 0, 0);
+    this.uP.da.value = f(.80, .87);
+    this.uP.auf.value = f(.835, .955);
+    u.satz.value = f(.90, .985);
+    const sch = reduce ? 0 : 1,
+      ho = (br ? .075 : .10 - .17 * f(.17, .22) * (1 - f(.53, .60))) /* hochkant steht der Text unten, also rückt die Sonne darüber */ + f(.80, .93) * (br ? .045 : .13);
+    C.position.set(0, 0, 0);
+    C.rotation.set(0, 0, 0);
     /* Tiefflug: übers Wasser der Sonne nach, erst weit und schnell, dann mit langer Brennweite, bis sie riesig am Horizont steht */
-    const flug = f(.52, .75), zoom = f(.58, .66) * (1 - f(.735, .80)); u.weg.value = 1500 * flug; u.hoch.value = lerp(lerp(1.7, .75, f(.51, .57)), 3.2, f(.60, .74)); u.gross.value = 1 + 13 * f(.545, .65); const F0 = br ? 46 : 62, F1 = F0 + (br ? 16 : 10) * f(.51, .57) * (1 - f(.57, .64)) - (br ? 22 : 28) * zoom; if (Math.abs(C.fov - F1) > .01) { C.fov = F1; C.updateProjectionMatrix(); u.px.value = 2 * Math.tan(F1 * Math.PI / 360) / (stage.h * (stage.scale || 1)); } C.lookAt((br ? -.02 : 0) + zoom * (br ? .055 : .09) + pointer.x * .035 + Math.sin(t * .11) * .008 * sch, ho + pointer.y * .012 + Math.sin(t * .37) * .0025 * sch - zoom * (br ? .035 : .06), -1); if (!reduce) C.rotateZ(Math.sin(flug * 6.28) * .05);
+    const flug = f(.52, .75), zoom = f(.58, .66) * (1 - f(.735, .80));
+    u.weg.value = 1500 * flug;
+    u.hoch.value = lerp(lerp(1.7, .75, f(.51, .57)), 3.2, f(.60, .74));
+    u.gross.value = 1 + 13 * f(.545, .65);
+    const F0 = br ? 46 : 62, F1 = F0 + (br ? 16 : 10) * f(.51, .57) * (1 - f(.57, .64)) - (br ? 22 : 28) * zoom;
+    if (Math.abs(C.fov - F1) > .01) {
+      C.fov = F1;
+      C.updateProjectionMatrix();
+      u.px.value = 2 * Math.tan(F1 * Math.PI / 360) / (stage.h * (stage.scale || 1));
+    }
+    C.lookAt((br ? -.02 : 0) + zoom * (br ? .055 : .09) + pointer.x * .035 + Math.sin(t * .11) * .008 * sch, ho + pointer.y * .012 + Math.sin(t * .37) * .0025 * sch - zoom * (br ? .035 : .06), -1);
+    if (!reduce) C.rotateZ(Math.sin(flug * 6.28) * .05);
     /* Wolken nachführen */
-    const mW = this.mW, neu = Math.abs(el - this.wel) > .8 || this.wn < 2; mW.uniforms.alles.value = neu ? 1 : 0; mW.uniforms.phase.value = this.wn++ % 4; mW.blendAlpha = neu ? 1 : .42; this.wel = neu ? el : lerp(this.wel, el, .2); if (u.an.value.w > .002 || this.wn < 3) { const R = stage.renderer, ac = R.autoClear; R.autoClear = false; stage.blit(mW, this.rw); R.autoClear = ac; }
+    const mW = this.mW, neu = Math.abs(el - this.wel) > .8 || this.wn < 2;
+    mW.uniforms.alles.value = neu ? 1 : 0;
+    mW.uniforms.phase.value = this.wn++ % 4;
+    mW.blendAlpha = neu ? 1 : .42;
+    this.wel = neu ? el : lerp(this.wel, el, .2);
+    if (u.an.value.w > .002 || this.wn < 3) {
+      const R = stage.renderer, ac = R.autoClear;
+      R.autoClear = false;
+      stage.blit(mW, this.rw);
+      R.autoClear = ac;
+    }
     /* Boote stehen da, sobald es Wasser und Berge gibt; Gänse überholen im Tiefflug und ziehen vor der Sonne durch */
-    const uB = this.uB; uB.da.value = f(.47, .53); for (const b of this.bo) b.visible = uB.da.value > .01; const T1 = tageslicht(el), g0 = .30 * wi + .02; uB.rand.value.set(...T1.wolke).multiplyScalar(1.3 * g0 * hell).addScalar(.004); uB.kalt.value.set(.42, .52, .78).multiplyScalar(.55 * wi + .012);
-    const ug = this.ug, fl = clamp((p - .545) / .20); ug.t.value = ug.tt.value = u.t.value; ug.da.value = smooth(0, .03, fl) * smooth(1, .9, fl); this.ga.visible = ug.da.value > .01; const gz = lerp(-14, -66, smooth(0, .62, fl)), gx = lerp(br ? 15 : 6, br ? 5 : 3, smooth(0, .55, fl)) - smooth(.5, 1, fl) * (br ? 17 : 9); ug.lage.value.set(gx, lerp(3.2, br ? 9.5 : 11, smooth(.05, .8, fl)), gz); ug.kurs.value.set(-2.5, .5, -9); ug.farbe.value.set(.010, .009, .012); ug.durch.value.set(...W).multiplyScalar(.10 * wi);
-    const ui = this.gi.material.uniforms, dw = Math.min(40, Math.max(-40, u.weg.value - (this.wAlt ?? u.weg.value))); this.wAlt = u.weg.value; this.gw = (((this.gw || 0) - dw) % 16 + 16) % 16; this.wt = lerp(this.wt || 0, dw / Math.max(dt, .004), 1 - Math.exp(-8 * dt)); ui.t.value = u.t.value; ui.weg.value.set(0, 0, this.gw); ui.zug.value.set(0, 0, -Math.min(2.2, Math.abs(this.wt) * .010)); ui.asp.value = C.aspect; ui.px.value = 1 / (stage.h * (stage.scale || 1)); ui.da.value = smooth(20, 160, Math.abs(this.wt)) * smooth(2.6, .9, u.hoch.value) * wi; ui.farbe.value.set(...W).multiplyScalar(1.5); this.gi.visible = ui.da.value > .01;
+    const uB = this.uB;
+    uB.da.value = f(.47, .53);
+    for (const b of this.bo) b.visible = uB.da.value > .01;
+    const T1 = tageslicht(el), g0 = .30 * wi + .02;
+    uB.rand.value.set(...T1.wolke).multiplyScalar(1.3 * g0 * hell).addScalar(.004);
+    uB.kalt.value.set(.42, .52, .78).multiplyScalar(.55 * wi + .012);
+    const ug = this.ug, fl = clamp((p - .545) / .20);
+    ug.t.value = ug.tt.value = u.t.value;
+    ug.da.value = smooth(0, .03, fl) * smooth(1, .9, fl);
+    this.ga.visible = ug.da.value > .01;
+    const gz = lerp(-14, -66, smooth(0, .62, fl)),
+      gx = lerp(br ? 15 : 6, br ? 5 : 3, smooth(0, .55, fl)) - smooth(.5, 1, fl) * (br ? 17 : 9);
+    ug.lage.value.set(gx, lerp(3.2, br ? 9.5 : 11, smooth(.05, .8, fl)), gz);
+    ug.kurs.value.set(-2.5, .5, -9);
+    ug.farbe.value.set(.010, .009, .012);
+    ug.durch.value.set(...W).multiplyScalar(.10 * wi);
+    const ui = this.gi.material.uniforms,
+      dw = Math.min(40, Math.max(-40, u.weg.value - (this.wAlt ?? u.weg.value)));
+    this.wAlt = u.weg.value;
+    this.gw = (((this.gw || 0) - dw) % 16 + 16) % 16;
+    this.wt = lerp(this.wt || 0, dw / Math.max(dt, .004), 1 - Math.exp(-8 * dt));
+    ui.t.value = u.t.value;
+    ui.weg.value.set(0, 0, this.gw);
+    ui.zug.value.set(0, 0, -Math.min(2.2, Math.abs(this.wt) * .010));
+    ui.asp.value = C.aspect;
+    ui.px.value = 1 / (stage.h * (stage.scale || 1));
+    ui.da.value = smooth(20, 160, Math.abs(this.wt)) * smooth(2.6, .9, u.hoch.value) * wi;
+    ui.farbe.value.set(...W).multiplyScalar(1.5);
+    this.gi.visible = ui.da.value > .01;
     /* Zeile und Erklärung */
-    let n = -1; for (let j = 0; j < 5; j++) if (p > .222 + j * .068) n = j; if (n !== this.nr || w !== this.wa) { this.nr = n; this.wa = w; this.zl.forEach((s, j) => { s.classList.toggle('an', j === n); s.classList.toggle('war', j < n); }); this.ct.textContent = w ? ue('Die Farbe dazu hast du vorhin gewählt: {0}.', ue(NAME[w])) : ''; if (n >= 0) stage.ton?.ping?.([392, 440, 523, 587, 659][n], 1.4, .05); }
+    let n = -1;
+    for (let j = 0; j < 5; j++) if (p > .222 + j * .068) n = j;
+    if (n !== this.nr || w !== this.wa) {
+      this.nr = n;
+      this.wa = w;
+      this.zl.forEach((s, j) => {
+        s.classList.toggle('an', j === n);
+        s.classList.toggle('war', j < n);
+      });
+      this.ct.textContent = w ? ue('Die Farbe dazu hast du vorhin gewählt: {0}.', ue(NAME[w])) : '';
+      if (n >= 0) stage.ton?.ping?.([392, 440, 523, 587, 659][n], 1.4, .05);
+    }
   }
 }
