@@ -1226,8 +1226,12 @@ time { font-variant-numeric:tabular-nums; }
 @media (max-width:400px) {
   .laut { width:52px; margin-left:6px; }
 }
+/* hochkant steht der Text über der Taste */
+@media (max-aspect-ratio:21/20),(max-width:760px) {
+  .autolauf { bottom:32px; height:2.75rem; }
+  .film .schritt { bottom:92px; }
+}
 @media (max-width:760px) {
-  .autolauf { bottom:34px; height:2.75rem; }
   .kopf.hell::before { bottom:12px; }
   .hell .ki summary { padding-left:.5rem; margin-left:-.5rem; }
   .ki { left:var(--rand); right:auto; top:64px; justify-items:start; font-size:.86rem; }

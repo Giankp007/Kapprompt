@@ -87,6 +87,18 @@ Es gibt keinen Build und kein npm. Eine Bühne (`core/buehne.js`) zeichnet alle 
 
 **Sparstufen für schwache Grafikchips** (`stufe()` in `core/buehne.js`): Stufe 1 halbiert die Kantenglättung und rechnet den Lichtschein gröber, Stufe 2 schaltet die Kantenglättung ab und halbiert die Schritte in Wolken und Nebel. Erkennt die Bühne eine im Prozessor eingebaute Grafik, beginnt sie mit Stufe 1. Shader mit teuren Schleifen lesen dafür `stage.uSpar` (Anteil der Schritte). Zum Anschauen in der Konsole: `__buehne.stufe(2)`.
 
+### Rundgang im Code
+
+Wer den Code zum ersten Mal anschaut, kommt in dieser Reihenfolge am besten durch:
+
+1. **`index.html`**: jedes Kapitel ist ein `<section class="welt" data-welt="…">`. `data-welt` nennt die Datei in `worlds/`, `--h` die Scrollhöhe. Darin liegen die Texte als `.schritt`, `data-von` und `data-bis` sagen, von wo bis wo im Kapitel (0 bis 1) sie zu sehen sind.
+2. **`assets/js/app.js`**: verbindet alles, also Kapitelleiste, Texte, Ton-Knopf und das automatische Scrollen (`filmStart`, `filmStopp`, `filmWeiter`).
+3. **`assets/js/core/buehne.js`**: die Bühne. Lädt die Welten, zeichnet sie, blendet über und regelt die Auflösung.
+4. **`assets/js/core/welt.js`**: die Vorlage, von der jede Welt erbt. `init()` baut die Szene einmal auf, `update()` läuft bei jedem Bild.
+5. **`assets/js/worlds/loch.js`**: eine der kürzeren Welten und darum ein guter Einstieg. Danach `abend.js`: Die fünf Zeilen in `ZEILE` stehen genau so auf der Seite und im Programm, `ERKLAERT` enthält die Erklärungen dazu.
+
+Der lange Text in Backticks (`` ` ``) mit `void main()` ist GLSL, die Sprache der Grafikkarte. Er wird für jeden Bildpunkt gerechnet.
+
 ## Sprachen
 
 Deutsch steht direkt in den Seiten, die anderen Sprachen in `assets/js/sprache/`. Der Schlüssel ist immer der deutsche Satz, der Wert die Übersetzung:
