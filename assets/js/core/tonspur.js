@@ -1,4 +1,4 @@
-/* Fertige Tonspur zum Film. Sie liegt nur auf dem eigenen Rechner; ohne sie spielt die Partitur aus partitur.js auf demselben Taktraster.
+/* Fertige Tonspur zum Film. Ohne sie spielt die Partitur aus partitur.js auf demselben Taktraster.
    Im Film läuft sie nach Schnittplan, beim Scrollen von Hand wählt jede Szene ihren Abschnitt, gewechselt wird immer auf dem Schlag. */
 import { TAKT } from './schnitt.js';
 const ERSTER = .617,
@@ -30,7 +30,7 @@ export class Tonspur {
     this.B = {};
     this.wahl = 'film-rund';
     this.lauf = null;
-    this.fertig = LOKAL ? this.laden('film-rund').then((d) => d || this.laden(this.wahl = 'film')) : Promise.resolve();
+    this.fertig = this.laden('film-rund').then((d) => d || (LOKAL && this.laden(this.wahl = 'film')));
   }
   /* Zum Vergleichen auf dem eigenen Rechner: entschärfte Aufnahme, Original oder das eigene Stück */
   get b() { return this.B[this.wahl]; }

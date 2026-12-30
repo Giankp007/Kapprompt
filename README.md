@@ -40,9 +40,9 @@ Sieben Abschnitte, die in der Leiste als ein Kapitel zählen (`data-teil="ich"`)
 
 Die Zahlen stammen aus Qwen3-4B (Variante «Heretic», Apache-2.0) und wurden einmal vorab gerechnet: `data/ich-*.json` (Stücke, Zahlen, Aufmerksamkeit), `data/baum-*.json` (nächste Wörter), `data/wolke*` (Karte und Ähnlichkeiten). Vier Dinge sind ausgewählt oder vereinfacht: Die Sätze im Webstuhl wurden so gewählt, dass die Antwort deutlich kippt. Im Webstuhl und im Wortbaum fehlen unsinnige und fremdsprachige Stücke. Die Nachbarn von «Liebe» und die Rechnung mit Wörtern nutzen die fastText-Vektoren des Kapitels «Sprache», damit jede Sprache nur eigene Wörter zeigt. Die griechische Punktwolke ordnet sich um das englische «love», weil das Modell griechische Wörter in Stücke zerlegt.
 
-Die Musik ist ein eigenes Stück für Synthesizer und entsteht live in `core/partitur.js`: Das Scrollen wählt die Stelle, der Takt läuft von selbst. Auf der veröffentlichten Seite gibt es keine Audiodateien.
+Der Film lädt auf der Website und auf localhost dieselbe Tonspur aus `assets/ton/film-rund.mp3`. Kann der Browser die Aufnahme nicht laden, steht die live erzeugte Musik aus `core/partitur.js` bereit. Das Scrollen wählt die Stelle, der Takt läuft von selbst.
 
-Zum Ansehen auf dem eigenen Rechner kann eine fertige Tonspur unter `assets/ton/` liegen (`film-rund.mp3` entschärft, `film.mp3` Original). `core/tonspur.js` lädt sie nur auf localhost, und `.gitignore` hält sie aus dem Repo heraus. Das eigene Stück hört man dort mit `?musik=eigen`.
+Nur auf localhost lässt sich mit `?musik=eigen` die Partitur oder mit `?musik=film` das lokale Original auswählen. Das Original `film.mp3` bleibt aus Git ausgeschlossen.
 
 ## Fahren lernen
 

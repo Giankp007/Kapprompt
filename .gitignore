@@ -1,2 +1,3 @@
-# Tonspur nur zum Ansehen auf dem eigenen Rechner, Rechte nicht geklaert
-assets/ton/
+# Nur die freigegebene Filmfassung veroeffentlichen
+assets/ton/*
+!assets/ton/film-rund.mp3
