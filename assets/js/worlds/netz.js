@@ -1,6 +1,6 @@
 /* 07 Ein echtes neuronales Netz, live gerechnet: Zeichnung rein, Neuronen feuern, Antwort raus. */
 import * as THREE from 'three';
-import { L, ORT, t as ue, vorrat } from '../core/sprache.js';
+import { L, ORT, t, zahl, vorrat } from '../core/sprache.js';
 import { Welt } from '../core/welt.js';
 import { json, buffer, lerp, clamp, damp, mobile, smooth, reduce } from '../core/util.js';
 
@@ -21,6 +21,13 @@ class CNN {
   lauf(x) {
     const w = this.w, a = this.conv(x, 1, 28, 16, 5, 2, 2, w['c1.weight'], w['c1.bias']), b = this.conv(a, 16, 14, 32, 5, 2, 2, w['c2.weight'], w['c2.bias']), c = this.conv(b, 32, 7, 48, 3, 1, 1, w['c3.weight'], w['c3.bias']), f = this.dense(c, 128, w['f1.weight'], w['f1.bias'], true), l = this.dense(f, this.cats.length, w['f2.weight'], w['f2.bias'], false);
     const m = Math.max(...l), e = l.map((v) => Math.exp(v - m)), s = e.reduce((p, q) => p + q, 0); return { x, a, b, c, f, l, p: e.map((v) => v / s) };
+  }
+  /* Ableitung: wie müsste sich jeder Bildpunkt ändern, damit das Netz eher das Ziel sieht? Dieselbe Rechnung rückwärts, wie beim Lernen */
+  zurueck(r, ziel) {
+    const w = this.w, K = this.cats.length, df = new Float32Array(128), dc = new Float32Array(2352); for (let j = 0; j < K; j++) { const d = (j === ziel ? 1 : 0) - r.p[j]; for (let i = 0; i < 128; i++) if (r.f[i] > 0) df[i] += d * w['f2.weight'][j * 128 + i]; }
+    for (let i = 0; i < 128; i++) if (df[i]) for (let j = 0; j < 2352; j++) if (r.c[j] > 0) dc[j] += df[i] * w['f1.weight'][i * 2352 + j];
+    const T = (d, so, inp, ci, si, k, st, pd, W) => { const g = new Float32Array(ci * si * si), co = d.length / (so * so); for (let c = 0; c < co; c++) for (let y = 0; y < so; y++) for (let q = 0; q < so; q++) { const v = d[(c * so + y) * so + q]; if (!v) continue; for (let i = 0; i < ci; i++) for (let a = 0; a < k; a++) { const yy = y * st - pd + a; if (yy < 0 || yy >= si) continue; for (let b = 0; b < k; b++) { const xx = q * st - pd + b; if (xx < 0 || xx >= si) continue; const j = (i * si + yy) * si + xx; if (!inp || inp[j] > 0) g[j] += v * W[((c * ci + i) * k + a) * k + b]; } } } return g; };
+    return T(T(T(dc, 7, r.b, 32, 7, 3, 1, 1, w['c3.weight']), 7, r.a, 16, 14, 5, 2, 2, w['c2.weight']), 14, null, 1, 28, 5, 2, 2, w['c1.weight']);
   }
   /* Rückweg: welche Neuronen haben die Antwort getragen? Liste [Schicht, von, nach, Stärke] */
   spur(r, top) {
@@ -84,6 +91,8 @@ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`, fragmentShader: 'va
     c.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.demo) { this.demo = false; this.striche = []; } zeichnet = true; try { c.setPointerCapture(e.pointerId); } catch { /* künstliche Zeiger */ } this.striche.push([pos(e)]); this.zeichne(); });
     c.addEventListener('pointermove', (e) => { if (!zeichnet) return; const s = this.striche[this.striche.length - 1]; (e.getCoalescedEvents?.() || [e]).concat(e).forEach((q) => { const p = pos(q), l = s[s.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .7) s.push(p); }); this.zeichne(); this.offen = true; });
     const ende = () => { if (!zeichnet) return; zeichnet = false; this.offen = true; this.pause = performance.now(); }; c.addEventListener('pointerup', ende); c.addEventListener('pointercancel', ende);
+    /* Täuschen: Ziele als Knöpfe, zwei kleine Bilder */
+    this.tz = el.querySelector('[data-taeusch]'); this.tb = [...el.querySelectorAll('[data-bildpaar] canvas')].map((c) => c.getContext('2d')); this.tu = [...el.querySelectorAll('[data-bildpaar] figcaption')]; this.tt = el.querySelector('[data-taeuschtext]'); this.ziele = ['pizza', 'skull', 'crown', 'snail', 'guitar', 'rabbit'].map((n) => this.cats.indexOf(n)); this.tz.insertAdjacentHTML('beforeend', this.ziele.map((i) => `<button type="button" aria-pressed="false">${NAMEN[this.cats[i]] || this.cats[i]}</button>`).join('')); [...this.tz.querySelectorAll('button')].forEach((b, k) => b.addEventListener('click', () => { this.zi = this.ziele[k]; this.stoere(); this.stage.dirty = true; }));
     el.querySelector('[data-loeschen]').addEventListener('click', () => { this.demo = false; this.striche = []; this.zeichne(); this.rechne(); });
   }
   zeichne() { const g = this.pc, S = 560; g.clearRect(0, 0, S, S); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 17; g.strokeStyle = '#e9f0f4'; for (const s of this.striche) { g.beginPath(); s.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * 5.6, y * 5.6)); if (s.length === 1) g.lineTo(s[0][0] * 5.6 + .1, s[0][1] * 5.6); g.stroke(); } }
@@ -92,17 +101,30 @@ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`, fragmentShader: 'va
     const x = new Float32Array(784), P = st.flat(); if (!P.length) return x; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [q, r] of P) { a = Math.min(a, q); b = Math.min(b, r); c = Math.max(c, q); d = Math.max(d, r); }
     const m = Math.max(c - a, d - b, 12), f = 255 / m * 28 / 304, ox = 14 - (a + c) / 2 * f, oy = 14 - (b + d) / 2 * f, g = this.kl; g.fillStyle = '#000'; g.fillRect(0, 0, 28, 28); g.strokeStyle = '#fff'; g.lineWidth = 16 * 28 / 304; g.lineCap = g.lineJoin = 'round'; for (const s of st) { g.beginPath(); s.forEach(([q, r], i) => g[i ? 'lineTo' : 'moveTo'](q * f + ox, r * f + oy)); if (s.length === 1) g.lineTo(s[0][0] * f + ox + .01, s[0][1] * f + oy); g.stroke(); } const e = g.getImageData(0, 0, 28, 28).data; for (let i = 0; i < 784; i++) x[i] = e[i * 4] / 255; return x;
   }
-  rechne() {
-    const leer = !this.striche.length, r = this.cnn.lauf(this.raster(this.striche)), S = this.start, Z = this.ziel; const setz = (k, v) => { let m = .6; for (let i = 0; i < v.length; i++) if (v[i] > m) m = v[i]; for (let i = 0; i < v.length; i++) Z[S[k] + i] = leer ? 0 : k ? (v[i] / m) ** 1.15 : v[i]; }; setz(0, r.x); setz(1, r.a); setz(2, r.b); setz(3, r.c); setz(4, r.f); for (let i = 0; i < this.nk; i++) { Z[S[5] + i] = leer ? 0 : Math.sqrt(r.p[i]); this.pz[i] = leer ? 0 : r.p[i]; }
+  rechne(bild) {
+    const leer = !bild && !this.striche.length, r = this.r = this.cnn.lauf(bild || this.raster(this.striche)), S = this.start, Z = this.ziel; const setz = (k, v) => { let m = .6; for (let i = 0; i < v.length; i++) if (v[i] > m) m = v[i]; for (let i = 0; i < v.length; i++) Z[S[k] + i] = leer ? 0 : k ? (v[i] / m) ** 1.15 : v[i]; }; setz(0, r.x); setz(1, r.a); setz(2, r.b); setz(3, r.c); setz(4, r.f); for (let i = 0; i < this.nk; i++) { Z[S[5] + i] = leer ? 0 : Math.sqrt(r.p[i]); this.pz[i] = leer ? 0 : r.p[i]; }
     const o = [...r.p].map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]); this.top = o; if (leer) { this.lg.setDrawRange(0, 0); this.sag(); return o; }
-    const L = this.cnn.spur(r, o[0][1]).slice(0, this.maxL), P = this.ort; L.forEach(([k, a, b, s], i) => { const p = (S[k] + a) * 3, q = (S[k + 1] + b) * 3; if (k === 4) { this.lp.set([P[p] + .01, P[p + 1], P[p + 2], P[q] - .02, NaN, P[q + 2]], i * 6); } else this.lp.set([P[p] + .01, P[p + 1], P[p + 2], P[q] - .05, P[q + 1], P[q + 2]], i * 6); this.la.set([s, k, s, k + 1], i * 4); }); this.lz = L; this.lg.setDrawRange(0, L.length * 2); this.lg.attributes.a.needsUpdate = true; this.sag(); return o;
+    const L = this.cnn.spur(r, o[0][1]).slice(0, this.maxL), P = this.ort; L.forEach(([k, a, b, s], i) => { const p = (S[k] + a) * 3, q = (S[k + 1] + b) * 3; if (k === 4) { this.lp.set([P[p] + .01, P[p + 1], P[p + 2], P[q] - .02, NaN, P[q + 2]], i * 6); } else this.lp.set([P[p] + .01, P[p + 1], P[p + 2], P[q] - .05, P[q + 1], P[q + 2]], i * 6); this.la.set([s, k, s, k + 1], i * 4); }); this.lz = L; this.lg.setDrawRange(0, L.length * 2); this.lg.attributes.a.needsUpdate = true; if (!bild) this.sag(); return o;
   }
   sag() {
-    const n = (i) => NAMEN[this.cats[i]] || this.cats[i], t = this.top, pr = (v) => Math.round(v * 100); let h;
-    if (!this.striche.length) h = '<strong>&nbsp;</strong>' + ue('Fang einfach an. Ein Herz, ein Haus, ein Velo.');
-    else if (t[0][0] < .34) h = `<strong>${ue('Hm.')}</strong>` + ue('Vielleicht {0}, vielleicht {1}. Zeichne weiter.', n(t[0][1]), n(t[1][1]));
-    else h = `<strong>${n(t[0][1])}</strong>${t[1][0] > .02 ? ue('{0} % sicher, danach {1} mit {2} %.', pr(t[0][0]), n(t[1][1]), pr(t[1][0])) : ue('{0} % sicher.', pr(t[0][0]))}`;
+    const n = (i) => NAMEN[this.cats[i]] || this.cats[i], o = this.top, pr = (v) => Math.round(v * 100); let h;
+    if (!this.striche.length) h = '<strong>&nbsp;</strong>' + t('Fang einfach an. Ein Herz, ein Haus, ein Velo.');
+    else if (o[0][0] < .34) h = `<strong>${t('Hm.')}</strong>` + t('Vielleicht {0}, vielleicht {1}. Zeichne weiter.', n(o[0][1]), n(o[1][1]));
+    else h = `<strong>${n(o[0][1])}</strong>${o[1][0] > .02 ? t('{0} % sicher, danach {1} mit {2} %.', pr(o[0][0]), n(o[1][1]), pr(o[1][0])) : t('{0} % sicher.', pr(o[0][0]))}`;
     this.tip.setAttribute('aria-live', this.demo ? 'off' : 'polite'); if (h !== this.lh) { this.lh = h; this.tip.innerHTML = h; }
+  }
+  /* Störung von vorn: gleiche Zeichnung, noch nichts verändert */
+  stoere() {
+    if (!this.striche.length || this.demo) this.striche = DEMO.house; this.x0 = this.raster(this.striche); this.dx = new Float32Array(784); this.runde = 0; this.eps = .06; this.stoert = true; const o = this.rechne(this.x0); this.vorher = o[0]; if (this.zi === undefined || this.zi === o[0][1]) this.zi = this.ziele.find((i) => i !== o[0][1]); [...this.tz.querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', this.ziele[k] === this.zi)); this.u.welle.value = -.6; this.paar(); }
+  /* Eine Runde: Ableitung nach den Bildpunkten, kleiner Schritt in diese Richtung, höchstens eps Helligkeit je Punkt */
+  runden() {
+    const g = this.cnn.zurueck(this.r, this.zi), x = new Float32Array(784); let m = 1e-9; for (const v of g) m = Math.max(m, Math.abs(v)); this.eps = Math.min(.42, .06 + this.runde * .006);
+    for (let i = 0; i < 784; i++) { const d = clamp(this.dx[i] + clamp(g[i] / m * 2.2, -1, 1) * .022, -this.eps, this.eps); x[i] = clamp(this.x0[i] + d); this.dx[i] = x[i] - this.x0[i]; } this.runde++; this.rechne(x); if (this.r.p[this.zi] > .93 || this.runde > 70) { this.stoert = false; this.u.welle.value = -.6; this.stage.ton?.ping(320, .8, .07); } this.paar();
+  }
+  paar() {
+    const n = (i) => NAMEN[this.cats[i]] || this.cats[i], pr = (v) => Math.round(v * 100), male = (g, x) => { const d = g.createImageData(28, 28); for (let i = 0; i < 784; i++) { const v = x(i); d.data.set([10 + v * 223, 16 + v * 224, 21 + v * 223, 255], i * 4); } g.putImageData(d, 0, 0); }; male(this.tb[0], (i) => this.x0[i]); male(this.tb[1], (i) => clamp(this.x0[i] + this.dx[i]));
+    const o = this.top[0]; this.tu[0].innerHTML = `<b>${n(this.vorher[1])}</b> ${pr(this.vorher[0])} %`; this.tu[1].innerHTML = `<b>${n(o[1])}</b> ${pr(o[0])} %`; let s = 0, a = 0; for (const v of this.dx) { s = Math.max(s, Math.abs(v)); a += Math.abs(v); }
+    this.tt.textContent = this.stoert ? t('Runde {0}: Das Netz verrät selbst, welche Bildpunkte es umstimmen.', this.runde) : t('Nach {0} Runden getäuscht. Im Schnitt hat sich die Helligkeit eines Bildpunkts um {1} % verändert, höchstens um {2} %.', this.runde, zahl(Math.round(a / 7.84 * 10) / 10), pr(s));
   }
   probe() { return Object.entries(DEMO).map(([k, s]) => { const p = this.cnn.lauf(this.raster(s)).p, o = [...p].map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]); return `${k}: ${o.slice(0, 2).map(([v, i]) => this.cats[i] + ' ' + v.toFixed(2)).join(', ')}`; }); }
   vorfuehren(dt) {
@@ -112,13 +134,14 @@ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`, fragmentShader: 'va
     const out = []; let r = weg; for (let i = 0; i < S.length && r > 0; i++) { const s = [S[i][0]]; let q = r; for (let j = 1; j < S[i].length && q > 0; j++) { const a = S[i][j - 1], b = S[i][j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || .01, f = Math.min(1, q / l); s.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]); q -= l; } out.push(s); r -= lang[i]; }
     this.striche = out; this.zeichne(); this.offen = true; if (weg > ges) this.fertig = this.demoI;
   }
-  update({ p, dt, t, pointer, vis, stage }) {
-    this.u.t.value = t; if (this.demo && vis > .5 && p > .01) this.vorfuehren(dt); this.kw += dt;
-    if (this.offen && this.kw > .06) { this.offen = false; this.kw = 0; const vor = this.top?.[0][1]; this.rechne(); if (this.u.welle.value > 5.6) this.u.welle.value = -.6; if (this.top[0][1] !== vor && this.top[0][0] > .5) stage.ton?.ping(520 + (this.top[0][1] % 8) * 60, .5, .07); }
+  update({ p, dt, t: zt, pointer, vis, stage }) {
+    this.u.t.value = zt; this.kw += dt; const taeusch = p > .555; if (taeusch !== this.taeusch) { this.taeusch = taeusch; if (taeusch) this.stoere(); else { this.stoert = false; if (this.demo) { this.striche = []; this.demoT = 0; this.fertig = this.dl = null; } this.zeichne(); this.offen = true; } }
+    if (!taeusch && this.demo && vis > .5 && p > .01) this.vorfuehren(dt); if (this.stoert && p > .60 && this.kw > .045 && this.u.welle.value > 3) { this.kw = 0; if (reduce) while (this.stoert) this.runden(); else this.runden(); }
+    if (this.offen && !taeusch && this.kw > .06) { this.offen = false; this.kw = 0; const vor = this.top?.[0][1]; this.rechne(); if (this.u.welle.value > 5.6) this.u.welle.value = -.6; if (this.top[0][1] !== vor && this.top[0][0] > .5) stage.ton?.ping(520 + (this.top[0][1] % 8) * 60, .5, .07); }
     this.u.welle.value = Math.min(9, this.u.welle.value + dt * 5.2);
     const k = reduce ? 1 : 1 - Math.exp(-11 * dt), A = this.akt, Z = this.ziel; for (let i = 0; i < this.N; i++) A[i] += (Z[i] - A[i]) * k; this.aA.needsUpdate = true;
     /* Antwortliste: Sieger werden gross und schieben die anderen zur Seite */
     let H = 0; const o = this.sO.array, S = this.start[5], hoch = []; for (let i = 0; i < this.nk; i++) { this.pw[i] += (this.pz[i] - this.pw[i]) * k; hoch[i] = .082 * this.eng + this.pw[i] * .46; H += hoch[i]; } let y = H / 2; const ia = this.gr.children[0].geometry.attributes.ort; for (let i = 0; i < this.nk; i++) { y -= hoch[i] / 2; o.set([this.X[5] + .04, y, hoch[i] * 1.02, this.pw[i]], i * 4); ia.setY(S + i, y); y -= hoch[i] / 2; } this.sO.needsUpdate = true; ia.needsUpdate = true; if (this.lz) { this.lz.forEach(([q, , b], i) => { if (q === 4) this.lp[i * 6 + 4] = o[b * 4 + 1]; }); this.lg.attributes.position.needsUpdate = true; }
-    const br = this.breit, C = this.camera, a = lerp(-.80, -.50, p) + pointer.x * .14 + Math.sin(t * .17) * .03, d = br ? (C.aspect > 1.95 ? 18.5 : 16.4) : 37; C.position.set(.7 + Math.sin(a) * d, 2.1 + pointer.y * 1.2 - p * .8, Math.cos(a) * d); C.lookAt(br ? .85 : .02, 0, 0);
+    const br = this.breit, C = this.camera, a = lerp(-.80, -.50, p) + pointer.x * .14 + Math.sin(zt * .17) * .03, d = br ? (C.aspect > 1.95 ? 18.5 : 16.4) : 37; C.position.set(.7 + Math.sin(a) * d, 2.1 + pointer.y * 1.2 - p * .8, Math.cos(a) * d); C.lookAt(br ? .85 : .02, 0, 0);
   }
 }

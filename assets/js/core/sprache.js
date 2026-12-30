@@ -17,6 +17,7 @@ export const vorrat = (name) => W['#' + name]; // Wortlisten, die keine Überset
 /* Seite übersetzen: jedes Element, das selbst Text enthält, ist eine Einheit */
 const ATTR = ['aria-label', 'title', 'placeholder', 'alt', 'data-name', 'data-fallback'];
 export function uebersetze(e, mach = (x, k) => { const s = finde(k); if (s !== null) x.innerHTML = s; }, attr = (x, a, k) => { const s = finde(k); if (s !== null) x.setAttribute(a, s); }) {
+  if (e.dataset?.eigen !== undefined) return; // Namen und Titel von Quellen bleiben, wie sie sind
   if (/^(SCRIPT|STYLE|NOSCRIPT|svg|CANVAS)$/i.test(e.tagName)) { if (e.tagName !== 'CANVAS') return; }
   for (const a of ATTR) { const v = e.getAttribute(a); if (v && wort.test(v)) attr(e, a, eng(v)); }
   if ([...e.childNodes].some((n) => n.nodeType === 3 && wort.test(n.data))) { mach(e, eng(e.textContent)); return; }

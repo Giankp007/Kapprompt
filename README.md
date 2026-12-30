@@ -14,9 +14,9 @@ Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbin
 | Uhrwerk | automatische Uhr aus 154 Teilen mit Rotor, 21 Steinen, echten Übersetzungen und Schliffen, zeigt die echte Zeit | `worlds/uhr.js` |
 | Motor | Reihensechszylinder mit zwei Turbos im Schnitt, mit Gaspedal, Motorsteuerung (Stages, Ladedruck, Begrenzer, Abblasventil, Schubabschaltung, Launch Control), Leistungskurve und gerechnetem Klang; lässt sich auch beim Gasgeben drehen | `worlds/motor.js`, `core/auto.js`, `core/motorklang.js` |
 | Raum | Wohnzimmer, das auf Sätze und Knöpfe reagiert: Zeit, Regen, Gewitter, Schnee, Feuerfarbe, Lampen, Stoffe | `worlds/raum.js` |
-| Sprache | rund 600 Wörter pro Sprache nach Bedeutung geordnet, mit Wortrechner | `worlds/worte.js` |
+| Bilder | ein Diffusionsnetz macht aus Rauschen acht Dinge in sieben Farben, Schritt für Schritt auf der Grafikkarte; 14 der 56 Kombinationen kamen im Training nie vor | `worlds/rauschen.js` |
 | Figur | Kap folgt der Maus und erkennt Handzeichen über die Kamera | `worlds/figur.js` |
-| Netz | neuronales Netz erkennt 74 gezeichnete Dinge und Zeichen und zeigt seine Neuronen | `worlds/netz.js` |
+| Netz | neuronales Netz erkennt 74 gezeichnete Dinge und Zeichen und zeigt seine Neuronen; danach lässt es sich mit kaum sichtbaren Änderungen täuschen | `worlds/netz.js` |
 | Laufen lernen | Reh, Dackel oder Giraffe lernen per Evolution laufen und schwimmen, Training live im Worker, Wellen auf der Grafikkarte | `worlds/lernen.js`, `core/laeufer.js`, `core/tierhaut.js`, `core/wasser.js` |
 | Fahren lernen | 60 Rennwagen (Handy: 30) mit sieben Abstandsfühlern lernen per Evolution fahren, erst in die Wand, dann mit Vollgas; drei Strecken, Mitfahren per Klick | `worlds/rennen.js`, `core/rennwagen.js`, `core/renn-worker.js` |
 | Raumzeit | Schwarzes Loch, Lichtwege nach Schwarzschild | `worlds/loch.js` |
@@ -26,7 +26,7 @@ Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbin
 
 ## Der Film «Ich»
 
-Sieben Abschnitte, die in der Leiste als ein Kapitel zählen (`data-teil="ich"`). Welten mit `film = true` blenden weich ineinander über. «Mit Musik ansehen» lässt den Film von selbst laufen, jede eigene Bewegung hält ihn an. Er folgt dabei der Uhr der Musik: `core/schnitt.js` legt für jeden Takt fest, welche Stelle zu sehen ist (54 Takte zu 2.909 Sekunden, rund 2:40 Minuten), und bei jedem Bassschlag zuckt das Bild kurz mit.
+Sieben Abschnitte, die in der Leiste als ein Kapitel zählen (`data-teil="ich"`). Welten mit `film = true` blenden weich ineinander über. «Mit Musik ansehen» lässt den Film von selbst laufen. Klick ins Bild, Leertaste oder Knopf halten ihn an und spielen an derselben Stelle weiter, der Regler springt an jede Stelle, eigenes Scrollen hält ihn ebenfalls an. Er folgt dabei der Uhr der Musik: `core/schnitt.js` legt für jeden Takt fest, welche Stelle zu sehen ist (54 Takte zu 2.909 Sekunden, rund 2:40 Minuten), und bei jedem Bassschlag zuckt das Bild kurz mit.
 
 | Bild | Was man sieht | Datei |
 | --- | --- | --- |
@@ -47,6 +47,14 @@ Zum Ansehen auf dem eigenen Rechner kann eine fertige Tonspur unter `assets/ton/
 ## Fahren lernen
 
 `core/rennwagen.js` enthält Strecken, Fahrphysik, Netz und Evolution und läuft unverändert im Worker (Training, viel schneller als in Echtzeit) und auf der Seite (die Rennen, die man sieht). Ein Netz bekommt zehn Werte: sieben Abstände zur Wand, Tempo, Drehung und Rutschen. Heraus kommen Lenkung und Gas oder Bremse. Pro Generation fahren 120 Autos, bewertet wird nur die gefahrene Strecke. Nach rund 50 Generationen fahren sie auf dem Rundkurs etwa 250 km/h im Schnitt. Eine neue Strecke braucht nur Stützpunkte in `PLAENE` und einen Knopf mit `data-strecke`; sie muss auf den ersten 90 Metern gerade sein, dort steht das Feld.
+
+## Bilder aus Rauschen
+
+`worlds/rauschen.js` rechnet ein kleines Diffusionsnetz (Flow Matching) Schicht für Schicht in Texturen auf der Grafikkarte. Jeder Punkt hat drei Zahlen für den Ort und drei für die Farbe. In 28 Schritten entsteht zuerst die Form, dann die Farbe; alle Zwischenstände bleiben gespeichert, darum läuft das Bild beim Zurückscrollen wieder auseinander. Die Werte liegen in `data/rauschen.bin` (463 894 Zahlen, halbe Genauigkeit), Aufbau und Zeitpläne in `data/rauschen.json`. Trainiert wurde einmal vorab an Punktwolken der eigenen Szenen und des Matterhorns, in neunzehn Farben, von denen sieben zur Wahl stehen.
+
+## KI-Schilder
+
+Jedes Kapitel trägt oben ein Schild (`<details class="ki">`): welches Gebiet der KI man sieht, was gezeigt wird, was daran wirklich KI ist und die Quellen. Wo etwas Physik oder normale Programmierung ist, steht das auch so da. Quellenlinks (`data-eigen`) werden nicht übersetzt.
 
 ## Forschung
 
@@ -92,7 +100,7 @@ Deutsch steht direkt in den Seiten, die anderen Sprachen in `assets/js/sprache/`
 - **Text ändern:** den deutschen Satz in der Seite und denselben Schlüssel in allen drei Wörterbüchern anpassen. Fehlt eine Übersetzung, bleibt der Satz deutsch stehen; `window.__fehlt` in der Konsole listet alle Lücken.
 - **Welche Sprache erscheint:** zuerst `?lang=en` in der Adresse, sonst die Sprache des Browsers, sonst Englisch. Suchmaschinen sehen Deutsch. Gespeichert wird nichts, die Wahl wandert in den Links mit.
 - **Eingaben im Raum:** `core/raumsprache.js` versteht die Sätze in allen vier Sprachen, gross oder klein, mit oder ohne Akzente.
-- **Wortkarte:** jede Sprache hat eigene Wörter und Vektoren (`data/worte*.json` und `.bin`).
+- **Rechnen mit Wörtern im Film:** jede Sprache hat eigene Wörter und Vektoren (`data/worte*.json` und `.bin`).
 - **In den Welten:** `t('deutscher Satz')` und `zahl(n)` aus `core/sprache.js`.
 
 ## Lokal ansehen

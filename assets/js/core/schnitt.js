@@ -13,6 +13,9 @@ const PUNKTE = [
   [47.6, 'ich-morgen', .03], [47.8, 'ich-morgen', .065], [49.25, 'ich-morgen', .25], [49.6, 'ich-morgen', .305], [49.92, 'ich-morgen', .35], [50.15, 'ich-morgen', .385], [50.75, 'ich-morgen', .48], [51.95, 'ich-morgen', .665], [52.3, 'ich-morgen', .755], [53.7, 'ich-morgen', .97],
   [54.3, 'ende', .02], [55.1, 'ende', .36], [57.6, 'ende', .80],
 ];
+export const ENDE = PUNKTE[PUNKTE.length - 1][0];
+/* Umkehrung: Welcher Takt gehört zu dieser Rollhöhe? Damit der Film überall weiterlaufen kann */
+export function taktBei(y, items, von) { let a = -.212, b = ENDE - .001; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (hoehe(m, items, von) < y) a = m; else b = m; } return b; }
 /* Bilder, deren Anfang zu knapp hinter dem Ende des vorigen liegt, überblenden genau auf dem Schlag. Ergebnis: Rollhöhe in Bildpunkten, null am Schluss */
 export function hoehe(J, items, von) {
   const vh = innerHeight, ort = {}; for (const i of items) ort[i.el.id] = [scrollY + i.top, i.h - vh]; const y = (k) => { if (k < 0) return von; const [, id, p] = PUNKTE[k], o = ort[id]; return Math.max(von, o[0] + p * o[1]); }, x = (k) => (k < 0 ? -.212 : PUNKTE[k][0]), n = PUNKTE.length; if (J >= PUNKTE[n - 1][0]) return null;
