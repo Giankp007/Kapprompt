@@ -1,10 +1,61 @@
+<div align="center">
+
+<a href="https://www.kapprompt.ch/"><img src="assets/img/vorschau.jpg" alt="Kapprompt: Das hier hat eine KI gebaut." width="100%"></a>
+
 # Kapprompt
 
-Die Website von [kapprompt.ch](https://kapprompt.ch). Sie erklärt künstliche Intelligenz nicht, sie zeigt sie: Jede Szene ist Code und wird im Browser gerechnet, zwei KI-Modelle laufen direkt auf dem Gerät der Besucher, und mehrere winzige werden dort beim Zuschauen trainiert.
+**KI, die man sieht, statt KI, die man erklärt bekommt.**
 
-Es gibt keine Videos, keine gekauften 3D-Modelle, keine Cookies und keine Verbindung zu fremden Servern. Alles gibt es auf Deutsch, Englisch, Französisch und Griechisch.
+[![Website](https://img.shields.io/badge/kapprompt.ch-live-ff7a48?style=for-the-badge&labelColor=06080b)](https://www.kapprompt.ch/)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL-e9f0f4?style=for-the-badge&labelColor=06080b&logo=threedotjs&logoColor=white)
+![Kein Build](https://img.shields.io/badge/Build-keiner-e9f0f4?style=for-the-badge&labelColor=06080b)
+![Keine Cookies](https://img.shields.io/badge/Cookies-keine-e9f0f4?style=for-the-badge&labelColor=06080b)
 
-## Die Kapitel
+[Deutsch](https://www.kapprompt.ch/?lang=de) · [English](https://www.kapprompt.ch/?lang=en) · [Français](https://www.kapprompt.ch/?lang=fr) · [Ελληνικά](https://www.kapprompt.ch/?lang=el)
+
+</div>
+
+Jede Szene auf [kapprompt.ch](https://www.kapprompt.ch/) ist Code und wird im Browser gerechnet. Zwei KI-Modelle laufen direkt auf dem Gerät der Besucher, mehrere winzige werden dort beim Zuschauen trainiert. Den Code hat grösstenteils eine KI geschrieben, ein Mensch hat gesagt, was entstehen soll.
+
+Keine Videos, keine gekauften 3D-Modelle, keine Cookies, keine Verbindung zu fremden Servern.[^juni]
+
+[^juni]: Ausnahme ist die archivierte Fassung vom Juni 2026: Ihre 3D-Figur wird erst auf Klick von spline.design und unpkg.com geladen.
+
+## Einblicke
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/kino.jpg" alt="Kino" width="100%"></a><br><b>Kino</b><br><sub>Ein Tag am Matterhorn aus amtlichen Höhendaten, mit Regiepult</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/raumzeit.jpg" alt="Raumzeit" width="100%"></a><br><b>Raumzeit</b><br><sub>Schwarzes Loch, Lichtwege nach Schwarzschild</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/uhrwerk.jpg" alt="Uhrwerk" width="100%"></a><br><b>Uhrwerk</b><br><sub>154 Teile, echte Übersetzungen, zeigt die echte Zeit</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/raum.jpg" alt="Raum" width="100%"></a><br><b>Raum</b><br><sub>Hört auf Sätze: Regen, Schnee, Feuerfarbe, Lampen</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/motor.jpg" alt="Motor" width="100%"></a><br><b>Motor</b><br><sub>Reihensechser mit zwei Turbos und gerechnetem Klang</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/laufen.jpg" alt="Laufen lernen" width="100%"></a><br><b>Laufen lernen</b><br><sub>Reh, Dackel und Giraffe lernen live laufen und schwimmen</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/fahren.jpg" alt="Fahren lernen" width="100%"></a><br><b>Fahren lernen</b><br><sub>60 Rennwagen: erst in die Wand, dann mit Vollgas</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/protein.jpg" alt="Protein" width="100%"></a><br><b>Protein</b><br><sub>Eine Perlenkette faltet sich zu GFP</sub></td>
+<td width="33%" valign="top"><a href="https://www.kapprompt.ch/"><img src=".github/readme/ich.jpg" alt="Ich" width="100%"></a><br><b>Ich</b><br><sub>Ein Film darüber, was ein Sprachmodell tut, bevor es antwortet</sub></td>
+</tr>
+</table>
+
+<sub>Alle Bilder sind direkt aus dem Browser aufgenommen.</sub>
+
+## Loslegen
+
+```bash
+python -m http.server 8000
+```
+
+Danach <http://localhost:8000> öffnen. Direkt als Datei geht es nicht, weil Browser ES-Module nur über einen Server laden.
+
+Für Tests: `?lang=de` legt die Sprache fest, `?einzeln` lädt nur die sichtbare Welt, `?q=1.2` hält die Auflösung fest.
+
+**Veröffentlichen:** Jeder Push auf `main` geht über Vercel direkt auf kapprompt.ch.
+
+## Alle Kapitel
 
 | Kapitel | Was man sieht | Datei |
 | --- | --- | --- |
@@ -44,25 +95,42 @@ Der Film lädt auf der Website und auf localhost dieselbe Tonspur aus `assets/to
 
 Nur auf localhost lässt sich mit `?musik=eigen` die Partitur oder mit `?musik=film` das lokale Original auswählen. Das Original `film.mp3` bleibt aus Git ausgeschlossen.
 
-## Fahren lernen
+## Unter der Haube
+
+<details>
+<summary><b>Fahren lernen: Evolution auf der Rennstrecke</b></summary>
 
 `core/rennwagen.js` enthält Strecken, Fahrphysik, Netz und Evolution und läuft unverändert im Worker (Training, viel schneller als in Echtzeit) und auf der Seite (die Rennen, die man sieht). Ein Netz bekommt zehn Werte: sieben Abstände zur Wand, Tempo, Drehung und Rutschen. Heraus kommen Lenkung und Gas oder Bremse. Pro Generation fahren 120 Autos, bewertet wird nur die gefahrene Strecke. Nach rund 50 Generationen fahren sie auf dem Rundkurs etwa 250 km/h im Schnitt. Eine neue Strecke braucht nur Stützpunkte in `PLAENE` und einen Knopf mit `data-strecke`; sie muss auf den ersten 90 Metern gerade sein, dort steht das Feld.
 
-## Bilder aus Rauschen
+</details>
+
+<details>
+<summary><b>Bilder aus Rauschen: Flow Matching auf der Grafikkarte</b></summary>
 
 `worlds/rauschen.js` rechnet ein kleines mit Flow Matching trainiertes Netz Schicht für Schicht in Texturen auf der Grafikkarte. Jeder Punkt hat drei Zahlen für den Ort und drei für die Farbe. In 28 Schritten entsteht zuerst die Form, dann die Farbe; alle Zwischenstände bleiben gespeichert, darum läuft das Bild beim Zurückscrollen wieder auseinander. Die Werte liegen in `data/rauschen.bin` (463 894 Zahlen, halbe Genauigkeit), Aufbau und Zeitpläne in `data/rauschen.json`. Trainiert wurde einmal vorab an Punktwolken der eigenen Szenen und des Matterhorns, in neunzehn Farben, von denen sieben zur Wahl stehen.
 
-## KI-Schilder
+</details>
+
+<details>
+<summary><b>Ton: Motorklang, Zündung für Zündung</b></summary>
+
+`core/ton.js` mischt alles zusammen, der Regler neben dem Ton-Knopf steuert die Lautstärke und startet bei 70 Prozent. Motor und Rennwagen rechnet ein Audio-Worklet (`core/motorklang.js`) Zündung für Zündung, `core/auto.js` füttert es mit Drehzahl, Last und Ladedruck. Die einzige Aufnahme auf der Seite ist die Tonspur zum Film «Ich».
+
+</details>
+
+<details>
+<summary><b>KI-Schilder: was wirklich KI ist</b></summary>
 
 Jedes Kapitel trägt oben ein Schild (`<details class="ki">`): welches Gebiet der KI man sieht, was gezeigt wird, was daran wirklich KI ist und die Quellen. Wo etwas Physik oder normale Programmierung ist, steht das auch so da. Quellenlinks (`data-eigen`) werden nicht übersetzt.
 
-## Forschung
+</details>
+
+<details>
+<summary><b>Forschung: jede Zahl mit Quelle</b></summary>
 
 Jede Zahl im Kapitel hat neben sich einen Link zur Quelle. Wer eine Zahl ändert, prüft sie dort nach und passt den Satz in allen vier Sprachen an. Beim Laborhaufen und bei der Proteinwolke steht jeder Punkt für gleich viele Formen (2 000, auf dem Handy 5 000), damit der Vergleich stimmt. Lunge, Punktmuster und Schriftrolle sind Zeichnungen aus dem Programm, keine Messdaten.
 
-## Ton
-
-`core/ton.js` mischt alles zusammen, der Regler neben dem Ton-Knopf steuert die Lautstärke und startet bei 70 Prozent. Motor und Rennwagen rechnet ein Audio-Worklet (`core/motorklang.js`) Zündung für Zündung, `core/auto.js` füttert es mit Drehzahl, Last und Ladedruck. Es gibt keine Aufnahmen.
+</details>
 
 ## Aufbau
 
@@ -87,7 +155,8 @@ Es gibt keinen Build und kein npm. Eine Bühne (`core/buehne.js`) zeichnet alle 
 
 **Sparstufen für schwache Grafikchips** (`stufe()` in `core/buehne.js`): Stufe 1 halbiert die Kantenglättung und rechnet den Lichtschein gröber, Stufe 2 schaltet die Kantenglättung ab und halbiert die Schritte in Wolken und Nebel. Erkennt die Bühne eine im Prozessor eingebaute Grafik, beginnt sie mit Stufe 1. Shader mit teuren Schleifen lesen dafür `stage.uSpar` (Anteil der Schritte). Zum Anschauen in der Konsole: `__buehne.stufe(2)`.
 
-### Rundgang im Code
+<details>
+<summary><b>Rundgang im Code: in dieser Reihenfolge lesen</b></summary>
 
 Wer den Code zum ersten Mal anschaut, kommt in dieser Reihenfolge am besten durch:
 
@@ -99,7 +168,10 @@ Wer den Code zum ersten Mal anschaut, kommt in dieser Reihenfolge am besten durc
 
 Der lange Text in Backticks (`` ` ``) mit `void main()` ist GLSL, die Sprache der Grafikkarte. Er wird für jeden Bildpunkt gerechnet.
 
-## Sprachen
+</details>
+
+<details>
+<summary><b>Sprachen: Texte ändern und übersetzen</b></summary>
 
 Deutsch steht direkt in den Seiten, die anderen Sprachen in `assets/js/sprache/`. Der Schlüssel ist immer der deutsche Satz, der Wert die Übersetzung:
 
@@ -115,19 +187,7 @@ Deutsch steht direkt in den Seiten, die anderen Sprachen in `assets/js/sprache/`
 - **Rechnen mit Wörtern im Film:** jede Sprache hat eigene Wörter und Vektoren (`data/worte*.json` und `.bin`).
 - **In den Welten:** `t('deutscher Satz')` und `zahl(n)` aus `core/sprache.js`.
 
-## Lokal ansehen
-
-```bash
-python -m http.server 8000
-```
-
-Danach <http://localhost:8000> öffnen. Direkt als Datei geht es nicht, weil Browser ES-Module nur über einen Server laden.
-
-Für Tests: `?lang=de` legt die Sprache fest, `?einzeln` lädt nur die sichtbare Welt, `?q=1.2` hält die Auflösung fest.
-
-## Veröffentlichen
-
-Jeder Push auf `main` geht über Vercel direkt auf kapprompt.ch.
+</details>
 
 ## Rücksicht
 
@@ -139,4 +199,13 @@ Jeder Push auf `main` geht über Vercel direkt auf kapprompt.ch.
 
 Höhenmodell und Luftbild © swisstopo. Gelände in Italien: Terrain Tiles auf AWS (Mapzen, enthält Copernicus-Daten). Gebäude und Bahn © OpenStreetMap-Mitwirkende (ODbL). Küsten und Städte: Natural Earth. Protein: PDB 1EMA. Wortvektoren: fastText (CC BY-SA 3.0). Sprachmodell für den Film: Qwen3-4B (Apache-2.0). Zeichnungen: Quick, Draw! (CC BY 4.0), Herzen und Zeichen aus HASYv2 (Martin Thoma, ODbL). Oberflächen: Poly Haven (CC0). Three.js (MIT), MediaPipe (Apache-2.0), Mona Sans und Roboto Flex (SIL OFL).
 
+---
+
+<div align="center">
+
+<img src="assets/img/logo.png" alt="" width="56">
+
+**Gebaut in der Ostschweiz.**<br>
 © 2026 Kapprompt, ein Projekt von Gian Kappeler
+
+</div>
